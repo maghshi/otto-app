@@ -1,0 +1,27 @@
+# Deploys rules, Cloud Functions and the web app (app + /admin) to the Firebase TEST project.
+# Needs, in the repository settings:
+#   Variables → FIREBASE_PROJECT_ID          (the test project id)
+#   Secrets   → FIREBASE_SERVICE_ACCOUNT     (the service-account JSON, pasted whole)
+# NOTE: written from the Firebase docs but not yet run — expect to adjust it on the first deploy.
+name: Deploy to test
+on:
+  workflow_dispatch: {}
+jobs:
+  deploy:
+    if: ${{ vars.FIREBASE_PROJECT_ID != '' }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: npm test
+      - run: npm ci --prefix functions && npm run check --prefix functions
+      - run: npm ci --prefix web && npm run check --prefix web && npm run build --prefix web
+      - name: Deploy to Firebase
+        env:
+          SA_JSON: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+          GOOGLE_APPLICATION_CREDENTIALS: ${{ runner.temp }}/sa.json
+        run: |
+          printf '%s' "$SA_JSON" > "$GOOGLE_APPLICATION_CREDENTIALS"
+          npx --yes firebase-tools@latest deploy --project "${{ vars.FIREBASE_PROJECT_ID }}" --non-interactive --force
+          rm -f "$GOOGLE_APPLICATION_CREDENTIALS"

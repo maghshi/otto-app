@@ -1,0 +1,12 @@
+name: Test
+on: [push, pull_request]
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: npm test
+      - run: npm ci --prefix functions && npm run check --prefix functions
+      - run: npm ci --prefix web && npm run check --prefix web && npm run build --prefix web

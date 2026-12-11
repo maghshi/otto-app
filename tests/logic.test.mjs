@@ -1,0 +1,78 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import * as L from '../shared/logic.js';
+import { DEFAULT_MAIN, defaultExp } from '../shared/defaults.js';
+
+const catalog = JSON.parse(readFileSync(new URL('../shared/catalog.json', import.meta.url)));
+const main = L.mainCfg(null, DEFAULT_MAIN);
+const NOW = Date.parse('2026-12-12T09:00:00+03:00');
+const q = (o) => L.quote({ catalog, main, menu: {}, mode: 'car', now: NOW, ...o });
+
+test('prices match the menu and totals add up', () => {
+  const r = q({ cart: [{ id: 'latte-hot', qty: 2 }, { id: 'cookie', qty: 1 }] });
+  assert.equal(r.ok, true); assert.equal(r.sub, 17 * 2 + 15); assert.equal(r.total, 49); assert.equal(r.stamps, 2); assert.equal(r.earn, 49);
+});
+test('delivery adds the fee and earns no points on it', () => {
+  const r = q({ cart: [{ id: 'espresso', qty: 1 }], mode: 'delivery' });
+  assert.equal(r.total, 13 + 12); assert.equal(r.earn, 13);
+});
+test('bean kilo keeps its 20% discount; drip option adds on', () => {
+  assert.equal(q({ cart: [{ id: 'bean-sidamo', o: 1, g: 1, qty: 1 }] }).sub, 208);
+  assert.equal(q({ cart: [{ id: 'drip', o: 3, qty: 1 }] }).sub, 26);
+});
+test('admin price override and sold-out are enforced', () => {
+  assert.equal(L.quote({ catalog, main, menu: { prices: { espresso: 15 } }, mode: 'car', now: NOW, cart: [{ id: 'espresso', qty: 1 }] }).sub, 15);
+  assert.equal(L.quote({ catalog, main, menu: { oprices: { 'bean-sidamo': { 1: 240 } } }, mode: 'car', now: NOW, cart: [{ id: 'bean-sidamo', o: 1, qty: 1 }] }).sub, 192);
+  assert.equal(L.quote({ catalog, main, menu: { avail: { cortado: 'soldout' } }, mode: 'car', now: NOW, cart: [{ id: 'cortado', qty: 1 }] }).error, 'unavailable');
+});
+test('rejects tampered carts', () => {
+  assert.equal(q({ cart: [] }).error, 'empty_cart');
+  assert.equal(q({ cart: [{ id: 'nope', qty: 1 }] }).error, 'unknown_item');
+  assert.equal(q({ cart: [{ id: 'espresso', qty: -3 }] }).error, 'bad_qty');
+  assert.equal(q({ cart: [{ id: 'drip', o: 9, qty: 1 }] }).error, 'bad_option');
+  assert.equal(q({ cart: [{ id: 'espresso', qty: 1 }], mode: 'teleport' }).error, 'bad_mode');
+});
+test('daily pass covers one coffee of the day per Riyadh day and earns no stamp for it', () => {
+  const pass = L.newPass(NOW - L.DAY, 30);
+  const r = q({ cart: [{ id: 'iced-cotd-large', qty: 2 }, { id: 'latte-hot', qty: 1 }], user: { pass } });
+  assert.equal(r.pass, 14); assert.equal(r.total, 14 + 17); assert.equal(r.stamps, 2);
+  const after = L.applyOrder({ pass }, r, main, NOW);
+  assert.equal(after.pass.used[L.dayKey(NOW)], 14);
+  assert.equal(q({ cart: [{ id: 'iced-cotd-large', qty: 1 }], user: { pass: after.pass } }).pass, 0);
+  assert.equal(L.quote({ catalog, main, menu: {}, mode: 'car', now: NOW + L.DAY, cart: [{ id: 'iced-cotd-large', qty: 1 }], user: { pass: after.pass } }).pass, 14);
+});
+test('pause freezes days, resume extends the end, limit is enforced', () => {
+  let pass = L.newPass(NOW, 30);
+  const p1 = L.pausePass(pass, NOW + 5 * L.DAY, 1); assert.ok(p1.pass);
+  assert.equal(L.passState(p1.pass, NOW + 20 * L.DAY).left, 25);
+  assert.equal(q({ cart: [{ id: 'iced-cotd-large', qty: 1 }], user: { pass: p1.pass } }).pass, 0);
+  const r = L.resumePass(p1.pass, NOW + 12 * L.DAY);
+  assert.equal(r.pass.end, pass.end + 7 * L.DAY);
+  assert.equal(L.pausePass(r.pass, NOW + 13 * L.DAY, 1).error, 'no_pauses_left');
+  assert.equal(L.passState(L.newPass(NOW, 30), NOW + 31 * L.DAY).alive, false);
+});
+test('stamps roll into a free drink; free drink and points redeem', () => {
+  const r = q({ cart: [{ id: 'latte-hot', qty: 3 }] });
+  const u = L.applyOrder({ stamps: 6, points: 90 }, r, main, NOW);
+  assert.deepEqual([u.stamps, u.freeDrinks, u.points], [1, 1, 90 + 51]);
+  const r2 = q({ cart: [{ id: 'latte-hot', qty: 1 }, { id: 'espresso', qty: 1 }], user: u, useFree: true, usePts: true });
+  assert.equal(r2.free, 17); assert.equal(r2.pts, 5); assert.equal(r2.total, 13 - 5); assert.equal(r2.stamps, 1);
+  const u2 = L.applyOrder(u, r2, main, NOW);
+  assert.deepEqual([u2.freeDrinks, u2.points], [0, 141 - 100 + 8]);
+});
+test('bookings: dates, capacity and price', () => {
+  const exp = defaultExp(NOW), jazz = exp.nights[0];
+  assert.equal(jazz.dates.length, 3); assert.ok(jazz.dates[0] > L.dayKey(NOW));
+  const ok = L.bookingQuote({ exp, ref: 'n-jazz', date: jazz.dates[0], seats: 2, booked: 0, now: NOW });
+  assert.equal(ok.total, 120);
+  assert.equal(L.bookingQuote({ exp, ref: 'n-jazz', date: jazz.dates[0], seats: 2, booked: 39, now: NOW }).error, 'sold_out');
+  assert.equal(L.bookingQuote({ exp, ref: 'n-jazz', date: '2026-01-01', seats: 1, booked: 0, now: NOW }).error, 'bad_date');
+  assert.equal(L.bookingQuote({ exp, ref: 'n-jazz', date: jazz.dates[0], seats: 9, booked: 0, now: NOW }).error, 'bad_seats');
+  assert.equal(L.bookingQuote({ exp, ref: 'x', date: jazz.dates[0], seats: 1, booked: 0, now: NOW }).error, 'unknown_experience');
+});
+test('Riyadh day key and phone normalisation', () => {
+  assert.equal(L.dayKey(Date.parse('2026-12-11T22:30:00Z')), '2026-12-12');
+  assert.equal(L.e164SA('0512345678'), '+966512345678'); assert.equal(L.e164SA('+966 51 234 5678'), '+966512345678');
+  assert.equal(L.validPhoneSA('0412345678'), false);
+});

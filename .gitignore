@@ -1,0 +1,11 @@
+node_modules/
+web/dist/
+functions/shared/
+*.log
+.firebase/
+# never commit keys
+*service-account*.json
+sa.json
+.env.local
+mobile/ios/
+mobile/android/

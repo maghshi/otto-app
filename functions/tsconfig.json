@@ -1,0 +1,2 @@
+{ "compilerOptions": { "allowJs": true, "checkJs": true, "noEmit": true, "strict": false, "module": "nodenext", "moduleResolution": "nodenext", "target": "es2022", "resolveJsonModule": true, "skipLibCheck": true },
+  "include": ["index.js", "moyasar.js", "sms.js", "shared/*.js"] }

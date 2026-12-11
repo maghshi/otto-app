@@ -1,0 +1,9 @@
+{
+  "indexes": [
+    { "collectionGroup": "orders", "queryScope": "COLLECTION", "fields": [ { "fieldPath": "uid", "order": "ASCENDING" }, { "fieldPath": "createdMs", "order": "DESCENDING" } ] },
+    { "collectionGroup": "bookings", "queryScope": "COLLECTION", "fields": [ { "fieldPath": "uid", "order": "ASCENDING" }, { "fieldPath": "createdMs", "order": "DESCENDING" } ] },
+    { "collectionGroup": "orders", "queryScope": "COLLECTION", "fields": [ { "fieldPath": "pay.status", "order": "ASCENDING" }, { "fieldPath": "createdMs", "order": "ASCENDING" } ] },
+    { "collectionGroup": "bookings", "queryScope": "COLLECTION", "fields": [ { "fieldPath": "pay.status", "order": "ASCENDING" }, { "fieldPath": "createdMs", "order": "ASCENDING" } ] }
+  ],
+  "fieldOverrides": []
+}

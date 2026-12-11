@@ -1,0 +1,11 @@
+{
+  "name": "otto-app",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test tests/*.test.mjs",
+    "check": "npm run check --prefix functions && npm run check --prefix web",
+    "build": "npm run build --prefix web",
+    "e2e": "python3 tests/e2e_mock.py"
+  }
+}

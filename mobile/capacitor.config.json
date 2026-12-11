@@ -1,0 +1,10 @@
+{
+  "appId": "sa.otto.app",
+  "appName": "OTTO",
+  "webDir": "../web/dist",
+  "server": {
+    "url": "https://YOUR-PROJECT.web.app",
+    "cleartext": false
+  },
+  "ios": { "contentInset": "always" }
+}

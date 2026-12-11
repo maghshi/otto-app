@@ -1,0 +1,11 @@
+{
+  "name": "otto-web",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node build.mjs",
+    "check": "tsc -p ."
+  },
+  "dependencies": { "firebase": "^11.0.0" },
+  "devDependencies": { "esbuild": "^0.24.0", "typescript": "^5.6.0" }
+}

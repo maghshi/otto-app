@@ -1,0 +1,379 @@
+{
+ "exp": {
+  "courses": [
+   {
+    "id": "c-v60",
+    "m": 1,
+    "c": "green",
+    "ar": "أساسيات التقطير V60",
+    "en": "V60 Brewing Basics",
+    "d_ar": "من الطحنة لين الكوب: النسب، الحرارة، وطريقة الصب. تطبّق بيدك وتطلع بوصفتك.",
+    "d_en": "From grind to cup: ratios, temperature and pouring. Hands-on, and you leave with your own recipe.",
+    "time": "10:00",
+    "dur_ar": "ساعتين",
+    "dur_en": "2 hours",
+    "seats": 8,
+    "price": 180,
+    "img": "",
+    "day": 6,
+    "wk": 0
+   },
+   {
+    "id": "c-latte",
+    "m": 2,
+    "c": "red",
+    "ar": "فن اللاتيه للمبتدئين",
+    "en": "Latte Art for Beginners",
+    "d_ar": "تبخير الحليب صح، وأول قلب وأول وردة ترسمها بنفسك.",
+    "d_en": "Steam milk properly, then pour your first heart and rosetta.",
+    "time": "10:00",
+    "dur_ar": "ساعتين ونص",
+    "dur_en": "2.5 hours",
+    "seats": 6,
+    "price": 220,
+    "img": "",
+    "day": 6,
+    "wk": 1
+   },
+   {
+    "id": "c-cup",
+    "m": 4,
+    "c": "gold",
+    "ar": "جلسة تذوّق: كيف تقرأ الإيحاءات",
+    "en": "Cupping: Reading Tasting Notes",
+    "d_ar": "نذوق محاصيل أوتو جنب بعض ونتعلم نفرّق بين الحمضية والحلاوة والقوام.",
+    "d_en": "Taste OTTO lots side by side and learn to tell acidity, sweetness and body apart.",
+    "time": "16:30",
+    "dur_ar": "ساعة ونص",
+    "dur_en": "90 minutes",
+    "seats": 10,
+    "price": 120,
+    "img": "",
+    "day": 5,
+    "wk": 1
+   },
+   {
+    "id": "c-esp",
+    "m": 5,
+    "c": "brown",
+    "ar": "إسبريسو البيت",
+    "en": "Home Espresso",
+    "d_ar": "ضبط الطحنة والاستخلاص على مكينة البيت، من أول شوت لين الكوب اللي يرضيك.",
+    "d_en": "Dial in grind and extraction on a home machine, from first shot to a cup you are proud of.",
+    "time": "10:00",
+    "dur_ar": "3 ساعات",
+    "dur_en": "3 hours",
+    "seats": 6,
+    "price": 250,
+    "img": "",
+    "day": 6,
+    "wk": 2
+   }
+  ],
+  "events": [
+   {
+    "id": "e-origin",
+    "m": 1,
+    "c": "laurel",
+    "ar": "تعرّف على المحصول: سيدامو",
+    "en": "Meet the Origin: Sidamo",
+    "d_ar": "قصة المحصول من المزرعة لين المحمصة، مع تذوّق بثلاث طرق تحضير.",
+    "d_en": "The lot's story from farm to roaster, with a tasting across three brew methods.",
+    "time": "19:30",
+    "dur_ar": "ساعة ونص",
+    "dur_en": "90 minutes",
+    "seats": 16,
+    "price": 45,
+    "img": "",
+    "day": 2,
+    "wk": 0
+   },
+   {
+    "id": "e-roast",
+    "m": 0,
+    "c": "green",
+    "ar": "يوم المحمصة المفتوح",
+    "en": "Roastery Open Day",
+    "d_ar": "تعال شوف التحميص عن قرب، واسأل المحمّص اللي تبي، وذوق المحاصيل الجديدة قبل تنزل.",
+    "d_en": "Watch a roast up close, ask the roaster anything, and taste new lots before release.",
+    "time": "16:00",
+    "dur_ar": "ساعتين",
+    "dur_en": "2 hours",
+    "seats": 25,
+    "price": 0,
+    "img": "",
+    "day": 6,
+    "wk": 1
+   },
+   {
+    "id": "e-family",
+    "m": 5,
+    "c": "gold",
+    "ar": "صباح العائلة في أوتو",
+    "en": "Family Morning at OTTO",
+    "d_ar": "فطور خفيف، ركن تلوين للصغار، وقهوة على رواق للكبار.",
+    "d_en": "A light breakfast, a colouring corner for the little ones, and unhurried coffee for the grown-ups.",
+    "time": "09:00",
+    "dur_ar": "3 ساعات",
+    "dur_en": "3 hours",
+    "seats": 30,
+    "price": 0,
+    "img": "",
+    "day": 5,
+    "wk": 2
+   }
+  ],
+  "nights": [
+   {
+    "id": "n-jazz",
+    "m": 2,
+    "c": "red",
+    "ar": "ليلة جاز",
+    "en": "Jazz Night",
+    "d_ar": "عزف حي، إضاءة هادية، وقهوتك على مزاجك.",
+    "d_en": "Live music, low lights, and your coffee the way you like it.",
+    "time": "20:30",
+    "dur_ar": "ساعتين",
+    "dur_en": "2 hours",
+    "seats": 40,
+    "price": 60,
+    "img": "",
+    "day": 4,
+    "wk": 0
+   },
+   {
+    "id": "n-oud",
+    "m": 0,
+    "c": "brown",
+    "ar": "ليلة عود",
+    "en": "Oud Night",
+    "d_ar": "جلسة عود وطرب أصيل مع قهوة أوتو.",
+    "d_en": "An evening of oud and classic tarab with OTTO coffee.",
+    "time": "20:30",
+    "dur_ar": "ساعتين",
+    "dur_en": "2 hours",
+    "seats": 40,
+    "price": 60,
+    "img": "",
+    "day": 4,
+    "wk": 1
+   },
+   {
+    "id": "n-games",
+    "m": 4,
+    "c": "gold",
+    "ar": "ليلة بوردقيمز",
+    "en": "Board Game Night",
+    "d_ar": "جب شلّتك أو تعال لحالك ونلقى لك طاولة. الألعاب علينا.",
+    "d_en": "Bring your crew or come solo and we will find you a table. Games are on us.",
+    "time": "20:00",
+    "dur_ar": "3 ساعات",
+    "dur_en": "3 hours",
+    "seats": 30,
+    "price": 35,
+    "img": "",
+    "day": 2,
+    "wk": 1
+   },
+   {
+    "id": "n-film",
+    "m": 5,
+    "c": "green",
+    "ar": "ليلة سينما",
+    "en": "Cinema Night",
+    "d_ar": "فيلم على الشاشة الكبيرة، فشار، وقهوة.",
+    "d_en": "A film on the big screen, popcorn and coffee.",
+    "time": "20:30",
+    "dur_ar": "ساعتين ونص",
+    "dur_en": "2.5 hours",
+    "seats": 30,
+    "price": 45,
+    "img": "",
+    "day": 3,
+    "wk": 2
+   }
+  ]
+ },
+ "step": {
+  "courses": 1,
+  "events": 2,
+  "nights": 4
+ },
+ "pkgs": [
+  {
+   "ar": "لمّة",
+   "en": "Lamma",
+   "g": 8,
+   "price": 390,
+   "i_ar": [
+    "8 مشروبات من اختيارك",
+    "بوكس حلى مشكّل",
+    "بطاقة تهنئة باسم صاحب المناسبة"
+   ],
+   "i_en": [
+    "8 drinks of your choice",
+    "Mixed dessert box",
+    "A greeting card in the guest of honour's name"
+   ]
+  },
+  {
+   "ar": "جَمعة",
+   "en": "Jam'a",
+   "g": 15,
+   "price": 790,
+   "i_ar": [
+    "15 مشروب من اختيارك",
+    "بوكس قهوة اليوم 2 لتر",
+    "حلى وساندوتشات مشكّلة",
+    "تنسيق طاولة بهوية المناسبة"
+   ],
+   "i_en": [
+    "15 drinks of your choice",
+    "Coffee of the Day box, 2 L",
+    "Mixed desserts and sandwiches",
+    "A table styled for the occasion"
+   ]
+  },
+  {
+   "ar": "احتفال",
+   "en": "Ihtifal",
+   "g": 30,
+   "price": 1890,
+   "i_ar": [
+    "ركن قهوة مع باريستا لمدة ساعتين",
+    "حلى وساندوتشات لـ 30 شخص",
+    "تنسيق كامل للمكان",
+    "كيس محصول أوتو هدية لصاحب المناسبة"
+   ],
+   "i_en": [
+    "Coffee bar with a barista for 2 hours",
+    "Desserts and sandwiches for 30",
+    "Full styling of the space",
+    "A bag of OTTO beans for the guest of honour"
+   ]
+  }
+ ],
+ "occ": [
+  [
+   "birthday",
+   "يوم ميلاد",
+   "Birthday"
+  ],
+  [
+   "grad",
+   "تخرّج",
+   "Graduation"
+  ],
+  [
+   "baby",
+   "استقبال مولود",
+   "Baby welcome"
+  ],
+  [
+   "friends",
+   "جَمعة أهل وأصحاب",
+   "Family & friends"
+  ],
+  [
+   "work",
+   "مناسبة عمل",
+   "Work occasion"
+  ],
+  [
+   "other",
+   "غيرها",
+   "Something else"
+  ]
+ ],
+ "slides": [
+  {
+   "on": true,
+   "style": "photo",
+   "img": "img/drink-21.jpg",
+   "motif": 2,
+   "color": "red",
+   "kicker": "OTTO Winter",
+   "t_ar": "شتاء أوتو وصل",
+   "t_en": "OTTO Winter is here",
+   "d_ar": "هوت شوكلت، سينامون رول، وحنيني كريم بروليه",
+   "d_en": "Hot chocolate, cinnamon roll and hanini crème brûlée",
+   "c_ar": "جرّبها",
+   "c_en": "Try them",
+   "link": "menu-winter"
+  },
+  {
+   "on": true,
+   "style": "motif",
+   "img": "img/drink-21.jpg",
+   "motif": 2,
+   "color": "red",
+   "kicker": "OTTO Nights",
+   "t_ar": "ليلة جاز",
+   "t_en": "Jazz Night",
+   "d_ar": "عزف حي، إضاءة هادية، وقهوتك على مزاجك",
+   "d_en": "Live music, low lights, and your coffee your way",
+   "c_ar": "احجز مقعدك",
+   "c_en": "Book a seat",
+   "link": "nights"
+  },
+  {
+   "on": true,
+   "style": "photo",
+   "img": "img/drink-16.jpg",
+   "motif": 4,
+   "color": "brown",
+   "kicker": "OTTO Daily Pass",
+   "t_ar": "قهوة اليوم، كل يوم",
+   "t_en": "Coffee of the Day, every day",
+   "d_ar": "اشتراك شهري بـ {price} ر.س",
+   "d_en": "Monthly pass for {price} SAR",
+   "c_ar": "اشترك",
+   "c_en": "Subscribe",
+   "link": "pass"
+  },
+  {
+   "on": true,
+   "style": "motif",
+   "img": "img/drink-21.jpg",
+   "motif": 3,
+   "color": "brown",
+   "kicker": "OTTO Moment",
+   "t_ar": "مناسبتك؟ خلّها علينا",
+   "t_en": "Your occasion, our pleasure",
+   "d_ar": "باقات ميلاد، تخرّج، وكل جَمعة حلوة",
+   "d_en": "Packages for birthdays, graduations and gatherings",
+   "c_ar": "اختر باقتك",
+   "c_en": "Pick a package",
+   "link": "moment"
+  },
+  {
+   "on": true,
+   "style": "photo",
+   "img": "img/bean-sidamo.jpg",
+   "motif": 1,
+   "color": "green",
+   "kicker": "Roastery",
+   "t_ar": "محاصيل أوتو لبيتك",
+   "t_en": "OTTO beans at home",
+   "d_ar": "خصم 20% على كيلو سيدامو ونارينو وذا كلاسيك",
+   "d_en": "20% off 1 kg of Sidamo, Nariño and The Classic",
+   "c_ar": "تسوّق",
+   "c_en": "Shop",
+   "link": "store"
+  }
+ ],
+ "main": {
+  "pass": {
+   "price": 349,
+   "days": 30,
+   "pauses": 5
+  },
+  "loyalty": {
+   "stampsGoal": 8,
+   "pointsPerSar": 1,
+   "redeemPoints": 100,
+   "redeemValue": 5
+  },
+  "deliveryFee": 12
+ }
+}

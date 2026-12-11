@@ -1,0 +1,840 @@
+[
+ {
+  "id": "espresso",
+  "kcal": 5,
+  "allergens": [],
+  "cat": "drinks",
+  "temp": "hot",
+  "img": "img/drink-01.jpg",
+  "en": "Espresso",
+  "ar": "اسبريسو",
+  "price": 13,
+  "ing_en": "Double shot, OTTO house blend",
+  "ing_ar": "جرعة مزدوجة من خلطة أوتو"
+ },
+ {
+  "id": "matcha-hot",
+  "kcal": 190,
+  "allergens": [
+   "milk"
+  ],
+  "cat": "drinks",
+  "temp": "hot",
+  "img": "img/drink-02.jpg",
+  "en": "Matcha Latte",
+  "ar": "ماتشا لاتيه",
+  "price": 23,
+  "ing_en": "Ceremonial matcha, steamed milk",
+  "ing_ar": "ماتشا سيرمونيال، حليب مبخّر"
+ },
+ {
+  "id": "hot-chocolate-small",
+  "kcal": 280,
+  "allergens": [
+   "milk",
+   "soy"
+  ],
+  "winter": true,
+  "cat": "drinks",
+  "temp": "hot",
+  "img": "img/drink-21.jpg",
+  "en": "Hot Chocolate (Small)",
+  "ar": "هوت شوكلت صغير",
+  "price": 21,
+  "ing_en": "Dark chocolate, steamed milk, whipped chocolate cream, cookie crumble",
+  "ing_ar": "شوكولاتة داكنة، حليب مبخّر، كريمة شوكولاتة مخفوقة، فتات بسكويت"
+ },
+ {
+  "id": "hot-chocolate-large",
+  "kcal": 380,
+  "allergens": [
+   "milk",
+   "soy"
+  ],
+  "winter": true,
+  "cat": "drinks",
+  "temp": "hot",
+  "img": "img/drink-21.jpg",
+  "en": "Hot Chocolate (Large)",
+  "ar": "هوت شوكلت كبير",
+  "price": 24,
+  "ing_en": "Dark chocolate, steamed milk, whipped chocolate cream, cookie crumble",
+  "ing_ar": "شوكولاتة داكنة، حليب مبخّر، كريمة شوكولاتة مخفوقة، فتات بسكويت"
+ },
+ {
+  "id": "cortado",
+  "kcal": 60,
+  "allergens": [
+   "milk"
+  ],
+  "cat": "drinks",
+  "temp": "hot",
+  "img": "img/drink-03.jpg",
+  "en": "Cortado",
+  "ar": "كورتادو",
+  "price": 15,
+  "ing_en": "Espresso cut with an equal part steamed milk",
+  "ing_ar": "إسبريسو مع كمية مساوية من الحليب المبخّر"
+ },
+ {
+  "id": "cappuccino",
+  "kcal": 120,
+  "allergens": [
+   "milk"
+  ],
+  "cat": "drinks",
+  "temp": "hot",
+  "img": "img/drink-03.jpg",
+  "en": "Cappuccino",
+  "ar": "كابتشينو",
+  "price": 16,
+  "ing_en": "Espresso, steamed milk, thick foam",
+  "ing_ar": "إسبريسو، حليب مبخّر، رغوة كثيفة"
+ },
+ {
+  "id": "flat-white",
+  "kcal": 140,
+  "allergens": [
+   "milk"
+  ],
+  "cat": "drinks",
+  "temp": "hot",
+  "img": "img/drink-04.jpg",
+  "en": "Flat White",
+  "ar": "فلات وايت",
+  "price": 16,
+  "ing_en": "Double ristretto, velvety steamed milk",
+  "ing_ar": "ريستريتو مزدوج، حليب مبخّر ناعم"
+ },
+ {
+  "id": "latte-hot",
+  "kcal": 180,
+  "allergens": [
+   "milk"
+  ],
+  "cat": "drinks",
+  "temp": "hot",
+  "img": "img/drink-04.jpg",
+  "en": "Latte",
+  "ar": "لاتيه",
+  "price": 17,
+  "ing_en": "Espresso, steamed milk, thin foam",
+  "ing_ar": "إسبريسو، حليب مبخّر، رغوة خفيفة"
+ },
+ {
+  "id": "spanish-latte-hot",
+  "kcal": 260,
+  "allergens": [
+   "milk"
+  ],
+  "cat": "drinks",
+  "temp": "hot",
+  "img": "img/drink-04.jpg",
+  "en": "Spanish Latte",
+  "ar": "سبانش لاتيه",
+  "price": 18,
+  "ing_en": "Espresso, condensed milk, steamed milk",
+  "ing_ar": "إسبريسو، حليب مكثف، حليب مبخّر"
+ },
+ {
+  "id": "americano",
+  "kcal": 10,
+  "allergens": [],
+  "cat": "drinks",
+  "temp": "hot",
+  "img": "img/drink-15.jpg",
+  "en": "Americano",
+  "ar": "امريكانو",
+  "price": 14,
+  "ing_en": "Double espresso, hot water",
+  "ing_ar": "إسبريسو مزدوج، ماء ساخن"
+ },
+ {
+  "id": "coffee-of-the-day-small",
+  "kcal": 5,
+  "allergens": [],
+  "cat": "drinks",
+  "temp": "hot",
+  "img": "img/drink-16.jpg",
+  "en": "Coffee of the Day (Small)",
+  "ar": "قهوة اليوم صغير",
+  "price": 12,
+  "ing_en": "Today's roast, brewed as filter",
+  "ing_ar": "بن اليوم، قهوة مقطرة"
+ },
+ {
+  "id": "coffee-of-the-day-large",
+  "kcal": 10,
+  "allergens": [],
+  "cat": "drinks",
+  "temp": "hot",
+  "img": "img/drink-16.jpg",
+  "en": "Coffee of the Day (Large)",
+  "ar": "قهوة اليوم كبير",
+  "price": 13,
+  "ing_en": "Today's roast, brewed as filter",
+  "ing_ar": "بن اليوم، قهوة مقطرة"
+ },
+ {
+  "id": "coffee-box",
+  "kcal": 40,
+  "allergens": [],
+  "cat": "drinks",
+  "temp": "hot",
+  "img": "img/drink-18.jpg",
+  "en": "Coffee of the Day Box 2L",
+  "ar": "بوكس قهوة اليوم 2 لتر",
+  "price": 75,
+  "ing_en": "2 litres of today's roast, serves 8 cups",
+  "ing_ar": "2 لتر من بن اليوم، يكفي 8 أكواب"
+ },
+ {
+  "id": "drip",
+  "kcal": 10,
+  "allergens": [],
+  "cat": "drinks",
+  "temp": "hot",
+  "img": "img/drink-16.jpg",
+  "en": "Drip",
+  "ar": "دريب",
+  "price": 18,
+  "from": true,
+  "ing_en": "Hand-poured filter coffee, choose your beans",
+  "ing_ar": "قهوة مقطرة، اختر نوع البن",
+  "opt_label_en": "Coffee beans",
+  "opt_label_ar": "خيارات أنواع البن",
+  "options": [
+   {
+    "en": "Sidamo",
+    "ar": "سيدامو",
+    "add": 0
+   },
+   {
+    "en": "Rasa",
+    "ar": "راسا",
+    "add": 0
+   },
+   {
+    "en": "Decaffeinated",
+    "ar": "ديكافينيتد",
+    "add": 4
+   },
+   {
+    "en": "Cherry",
+    "ar": "تشيري",
+    "add": 8
+   }
+  ]
+ },
+ {
+  "id": "hibiscus",
+  "kcal": 72,
+  "allergens": [],
+  "cat": "drinks",
+  "temp": "iced",
+  "img": "img/drink-05.jpg",
+  "en": "Iced Hibiscus",
+  "ar": "ايس كركدية",
+  "price": 19,
+  "ing_en": "Hibiscus infusion, ice",
+  "ing_ar": "منقوع الكركديه، ثلج"
+ },
+ {
+  "id": "iced-americano",
+  "kcal": 10,
+  "allergens": [],
+  "cat": "drinks",
+  "temp": "iced",
+  "img": "img/drink-06.jpg",
+  "en": "Iced Americano",
+  "ar": "ايس امريكانو",
+  "price": 15,
+  "ing_en": "Double espresso, cold water, ice",
+  "ing_ar": "إسبريسو مزدوج، ماء بارد، ثلج"
+ },
+ {
+  "id": "iced-latte",
+  "kcal": 150,
+  "allergens": [
+   "milk"
+  ],
+  "cat": "drinks",
+  "temp": "iced",
+  "img": "img/drink-07.jpg",
+  "en": "Iced Latte",
+  "ar": "ايس لاتيه",
+  "price": 18,
+  "ing_en": "Espresso, cold milk, ice",
+  "ing_ar": "إسبريسو، حليب بارد، ثلج"
+ },
+ {
+  "id": "iced-flat-white",
+  "kcal": 120,
+  "allergens": [
+   "milk"
+  ],
+  "cat": "drinks",
+  "temp": "iced",
+  "img": "img/drink-09.jpg",
+  "en": "Iced Flat White",
+  "ar": "ايس فلات وايت",
+  "price": 17,
+  "ing_en": "Double ristretto, cold milk, ice",
+  "ing_ar": "ريستريتو مزدوج، حليب بارد، ثلج"
+ },
+ {
+  "id": "alfreddo",
+  "kcal": 10,
+  "allergens": [],
+  "cat": "drinks",
+  "temp": "iced",
+  "img": "img/drink-14.jpg",
+  "en": "Ice Espresso AlFreddo",
+  "ar": "ايس اسبريسو الفريدو",
+  "price": 15,
+  "ing_en": "Double espresso shaken over ice",
+  "ing_ar": "إسبريسو مزدوج على الثلج"
+ },
+ {
+  "id": "iced-drip",
+  "kcal": 10,
+  "allergens": [],
+  "cat": "drinks",
+  "temp": "iced",
+  "img": "img/drink-10.jpg",
+  "en": "Iced Drip",
+  "ar": "ايس دريب",
+  "price": 19,
+  "ing_en": "Single-origin filter coffee, ice",
+  "ing_ar": "قهوة مقطرة أحادية المصدر، ثلج"
+ },
+ {
+  "id": "otto-iced-latte",
+  "kcal": 220,
+  "allergens": [
+   "milk"
+  ],
+  "cat": "drinks",
+  "temp": "iced",
+  "img": "img/drink-20.jpg",
+  "en": "OTTO Iced Latte",
+  "ar": "اوتو ايس لاتيه",
+  "price": 22,
+  "ing_en": "OTTO signature iced latte",
+  "ing_ar": "ايس لاتيه بتوقيع أوتو"
+ },
+ {
+  "id": "iced-matcha",
+  "kcal": 170,
+  "allergens": [
+   "milk"
+  ],
+  "cat": "drinks",
+  "temp": "iced",
+  "img": "img/drink-12.jpg",
+  "en": "Iced Matcha Latte",
+  "ar": "ايس ماتشا لاتيه",
+  "price": 24,
+  "ing_en": "Ceremonial matcha, cold milk, ice",
+  "ing_ar": "ماتشا سيرمونيال، حليب بارد، ثلج"
+ },
+ {
+  "id": "strawberry-matcha",
+  "kcal": 230,
+  "allergens": [
+   "milk"
+  ],
+  "cat": "drinks",
+  "temp": "iced",
+  "ltd": true,
+  "img": "img/drink-13.jpg",
+  "en": "Pink Matcha",
+  "ar": "ماتشا Pink",
+  "price": 24,
+  "ing_en": "Matcha, milk, strawberry cold foam",
+  "ing_ar": "ماتشا، حليب، رغوة فراولة باردة"
+ },
+ {
+  "id": "iced-cotd-small",
+  "kcal": 10,
+  "allergens": [],
+  "cat": "drinks",
+  "temp": "iced",
+  "img": "img/drink-10.jpg",
+  "en": "Iced Coffee of the Day (Small)",
+  "ar": "ايس قهوة اليوم صغير",
+  "price": 13,
+  "ing_en": "Today's roast, brewed as filter, served over ice",
+  "ing_ar": "بن اليوم، قهوة مقطرة على الثلج"
+ },
+ {
+  "id": "iced-cotd-large",
+  "kcal": 15,
+  "allergens": [],
+  "cat": "drinks",
+  "temp": "iced",
+  "img": "img/drink-10.jpg",
+  "en": "Iced Coffee of the Day (Large)",
+  "ar": "ايس قهوة اليوم كبير",
+  "price": 14,
+  "ing_en": "Today's roast, brewed as filter, served over ice",
+  "ing_ar": "بن اليوم، قهوة مقطرة على الثلج"
+ },
+ {
+  "id": "iced-tea-peach",
+  "kcal": 94,
+  "allergens": [],
+  "cat": "drinks",
+  "temp": "iced",
+  "img": "img/drink-19.jpg",
+  "en": "Iced Tea Peach",
+  "ar": "ايس تي خوخ",
+  "price": 22,
+  "ing_en": "Black tea, peach, ice",
+  "ing_ar": "شاي أسود، خوخ، ثلج"
+ },
+ {
+  "id": "iced-coffee-box",
+  "kcal": 40,
+  "allergens": [],
+  "cat": "drinks",
+  "temp": "iced",
+  "img": "img/drink-18.jpg",
+  "en": "Iced Coffee of the Day Box 2L",
+  "ar": "بوكس قهوة اليوم البارد 2 لتر",
+  "price": 77,
+  "ing_en": "2 litres of today's roast, served cold, serves 8 cups",
+  "ing_ar": "2 لتر من بن اليوم بارد، يكفي 8 أكواب"
+ },
+ {
+  "id": "spanish-latte",
+  "kcal": 264,
+  "allergens": [
+   "milk"
+  ],
+  "cat": "drinks",
+  "temp": "iced",
+  "img": "img/drink-08.jpg",
+  "en": "Iced Spanish Latte",
+  "ar": "ايس سبانش لاتيه",
+  "price": 19,
+  "ing_en": "Espresso, condensed milk, milk, ice",
+  "ing_ar": "إسبريسو، حليب مكثف، حليب، ثلج"
+ },
+ {
+  "id": "bean-sidamo",
+  "kcal": 0,
+  "allergens": [],
+  "cat": "beans",
+  "unit": "bag",
+  "img": "img/bean-sidamo.jpg",
+  "img_kg": "img/bean-sidamo-kg.jpg",
+  "en": "Sidamo",
+  "ar": "سيدامو",
+  "price": 65,
+  "from": true,
+  "ing_en": "Ethiopia / Sidamo · Heirloom · Natural · 1450 masl · Blackberry, chocolate, grape",
+  "ing_ar": "إثيوبيا / سيدامو · هيرلوم · مجفف طبيعي · 1450 م · توت أسود، شوكولاتة، عنب",
+  "opt_label_en": "Size",
+  "opt_label_ar": "الحجم",
+  "options": [
+   {
+    "sz": "250",
+    "en": "250 g",
+    "ar": "250 جم",
+    "price": 65
+   },
+   {
+    "sz": "kg",
+    "en": "1 kg",
+    "ar": "1 كجم",
+    "price": 260,
+    "off": 20,
+    "sale": 208
+   }
+  ]
+ },
+ {
+  "id": "bean-cherry",
+  "kcal": 0,
+  "allergens": [],
+  "cat": "beans",
+  "unit": "bag",
+  "img": "img/bean-cherry.jpg",
+  "en": "Cherry",
+  "ar": "تشيري",
+  "price": 85,
+  "from": false,
+  "ing_en": "Colombia / Quindío · Castillo · Washed infused · 1790 masl · Cherry, candy, cotton candy",
+  "ing_ar": "كولومبيا / كينديو · كاستيو · مغسول منقوع · 1790 م · كرز، حلوى، غزل البنات",
+  "opt_label_en": "Size",
+  "opt_label_ar": "الحجم",
+  "options": [
+   {
+    "sz": "250",
+    "en": "250 g",
+    "ar": "250 جم",
+    "price": 85
+   }
+  ]
+ },
+ {
+  "id": "bean-decaf",
+  "kcal": 0,
+  "allergens": [],
+  "cat": "beans",
+  "unit": "bag",
+  "img": "img/bean-decaf.jpg",
+  "en": "Decaffeinated",
+  "ar": "ديكافينيتد",
+  "price": 68,
+  "from": false,
+  "ing_en": "Colombia / Pereira · Castillo · Natural, decaffeinated · 1700 masl · Cherry, apple, chocolate, caramel",
+  "ing_ar": "كولومبيا / بيريرا · كاستيو · طبيعي منزوع الكافيين · 1700 م · كرز، تفاح، شوكولاتة، كراميل",
+  "opt_label_en": "Size",
+  "opt_label_ar": "الحجم",
+  "options": [
+   {
+    "sz": "250",
+    "en": "250 g",
+    "ar": "250 جم",
+    "price": 68
+   }
+  ]
+ },
+ {
+  "id": "bean-roble",
+  "kcal": 0,
+  "allergens": [],
+  "cat": "beans",
+  "unit": "bag",
+  "img": "img/bean-roble.jpg",
+  "en": "Roble",
+  "ar": "روبلي",
+  "price": 65,
+  "from": false,
+  "ing_en": "Colombia / Quindío · Castillo · Washed infused · 1780 masl · Cherry, candy, cotton candy",
+  "ing_ar": "كولومبيا / كينديو · كاستيو · مغسول منقوع · 1780 م · كرز، حلوى، غزل البنات",
+  "opt_label_en": "Size",
+  "opt_label_ar": "الحجم",
+  "options": [
+   {
+    "sz": "250",
+    "en": "250 g",
+    "ar": "250 جم",
+    "price": 65
+   }
+  ]
+ },
+ {
+  "id": "bean-narino",
+  "kcal": 0,
+  "allergens": [],
+  "cat": "beans",
+  "unit": "bag",
+  "img": "img/bean-narino.jpg",
+  "img_kg": "img/bean-narino-kg.jpg",
+  "en": "Nariño",
+  "ar": "نارينو",
+  "price": 52,
+  "from": true,
+  "ing_en": "Colombia / Nariño · Castillo · Washed · 2000 masl · Cherry, red apple, pineapple, apricot",
+  "ing_ar": "كولومبيا / نارينو · كاستيو · مغسول · 2000 م · كرز، تفاح أحمر، أناناس، مشمش",
+  "opt_label_en": "Size",
+  "opt_label_ar": "الحجم",
+  "options": [
+   {
+    "sz": "250",
+    "en": "250 g",
+    "ar": "250 جم",
+    "price": 52
+   },
+   {
+    "sz": "kg",
+    "en": "1 kg",
+    "ar": "1 كجم",
+    "price": 208,
+    "off": 20,
+    "sale": 166
+   }
+  ]
+ },
+ {
+  "id": "bean-classic",
+  "kcal": 0,
+  "allergens": [],
+  "cat": "beans",
+  "unit": "bag",
+  "img": "img/bean-classic.jpg",
+  "img_kg": "img/bean-classic-kg.jpg",
+  "en": "The Classic",
+  "ar": "ذا كلاسيك",
+  "price": 50,
+  "from": true,
+  "ing_en": "Ethiopia / Yirgacheffe · Heirloom · Natural · 1850 masl · Caramel, sweet, chocolate",
+  "ing_ar": "إثيوبيا / يرقاشيف · هيرلوم · مجفف طبيعي · 1850 م · كراميل، حلاوة، شوكولاتة",
+  "opt_label_en": "Size",
+  "opt_label_ar": "الحجم",
+  "options": [
+   {
+    "sz": "250",
+    "en": "250 g",
+    "ar": "250 جم",
+    "price": 50
+   },
+   {
+    "sz": "kg",
+    "en": "1 kg",
+    "ar": "1 كجم",
+    "price": 200,
+    "off": 20,
+    "sale": 160
+   }
+  ]
+ },
+ {
+  "id": "turkey-sandwich",
+  "kcal": 430,
+  "allergens": [
+   "gluten",
+   "milk"
+  ],
+  "cat": "sandwiches",
+  "img": "img/sandwich-turkey.jpg",
+  "en": "Turkey Sandwich",
+  "ar": "ساندوتش تيركي",
+  "price": 23,
+  "ing_en": "Ciabatta, smoked turkey, cheese, lettuce, tomato",
+  "ing_ar": "خبز شياباتا، تيركي مدخن، جبن، خس، طماطم"
+ },
+ {
+  "id": "tuna-sandwich",
+  "kcal": 470,
+  "allergens": [
+   "gluten",
+   "milk",
+   "egg",
+   "fish"
+  ],
+  "cat": "sandwiches",
+  "img": "img/sandwich-tuna.jpg",
+  "en": "Tuna Sandwich",
+  "ar": "ساندوتش تونة",
+  "price": 22,
+  "ing_en": "Ciabatta, tuna, mayonnaise, red onion, capers, herbs, cheese, lettuce",
+  "ing_ar": "خبز شياباتا، تونة، مايونيز، بصل أحمر، كبر، أعشاب، جبن، خس"
+ },
+ {
+  "id": "cheese-sandwich",
+  "kcal": 450,
+  "allergens": [
+   "gluten",
+   "milk"
+  ],
+  "cat": "sandwiches",
+  "img": "img/sandwich-cheese.jpg",
+  "en": "Mixed Cheese Sandwich",
+  "ar": "ساندوتش مكس أجبان",
+  "price": 22,
+  "ing_en": "Ciabatta, cheddar, mozzarella, cream cheese, lettuce, tomato",
+  "ing_ar": "خبز شياباتا، شيدر، موزاريلا، جبنة كريمية، خس، طماطم"
+ },
+ {
+  "id": "halloumi-sandwich",
+  "kcal": 460,
+  "allergens": [
+   "gluten",
+   "milk"
+  ],
+  "cat": "sandwiches",
+  "img": "img/sandwich-halloumi.jpg",
+  "en": "Halloumi Sandwich",
+  "ar": "ساندوتش حلومي",
+  "price": 22,
+  "ing_en": "Ciabatta, grilled halloumi, roasted peppers, sun-dried tomato, rocket",
+  "ing_ar": "خبز شياباتا، حلومي مشوي، فلفل مشوي، طماطم مجففة، جرجير"
+ },
+ {
+  "id": "chicken-sandwich",
+  "kcal": 480,
+  "allergens": [
+   "gluten",
+   "milk",
+   "egg"
+  ],
+  "cat": "sandwiches",
+  "img": "img/sandwich-chicken.jpg",
+  "en": "Chicken Sandwich",
+  "ar": "ساندوتش دجاج",
+  "price": 23,
+  "ing_en": "Ciabatta, grilled chicken, cheddar, mayonnaise, tomato, rocket",
+  "ing_ar": "خبز شياباتا، دجاج مشوي، شيدر، مايونيز، طماطم، جرجير"
+ },
+ {
+  "id": "cookie",
+  "kcal": 200,
+  "allergens": [
+   "gluten",
+   "milk",
+   "egg",
+   "soy"
+  ],
+  "cat": "desserts",
+  "img": "img/cookie.jpg",
+  "en": "Chocolate Chip Cookie",
+  "ar": "كوكيز شوكولاتة",
+  "price": 15,
+  "ing_en": "Butter, flour, sugar, egg, vanilla, chocolate chunks",
+  "ing_ar": "زبدة، دقيق، سكر، بيض، فانيلا، قطع شوكولاتة"
+ },
+ {
+  "id": "almond-tart",
+  "kcal": 390,
+  "allergens": [
+   "gluten",
+   "milk",
+   "egg",
+   "nuts"
+  ],
+  "cat": "desserts",
+  "img": "img/almond-tart.jpg",
+  "en": "Almond Tart",
+  "ar": "تارت اللوز",
+  "price": 14,
+  "ing_en": "Almonds, butter, brown sugar, fresh cream, eggs, vanilla, tart shell",
+  "ing_ar": "لوز، زبدة، سكر بني، كريمة طازجة، بيض، فانيلا، قاعدة تارت"
+ },
+ {
+  "id": "pecan-tart",
+  "kcal": 410,
+  "allergens": [
+   "gluten",
+   "milk",
+   "egg",
+   "nuts"
+  ],
+  "cat": "desserts",
+  "img": "img/pecan-tart.jpg",
+  "en": "Pecan Tart",
+  "ar": "تارت البيكان",
+  "price": 14,
+  "ing_en": "Pecans, butter, brown sugar, fresh cream, eggs, vanilla, tart shell",
+  "ing_ar": "بيكان، زبدة، سكر بني، كريمة طازجة، بيض، فانيلا، قاعدة تارت"
+ },
+ {
+  "id": "semolina-bites",
+  "kcal": 108,
+  "allergens": [
+   "gluten",
+   "milk",
+   "soy"
+  ],
+  "cat": "desserts",
+  "img": "img/semolina-bites.jpg",
+  "en": "Semolina Bites",
+  "ar": "سميد بالشوكولاتة",
+  "price": 14,
+  "ing_en": "Semolina, sugar, fresh cream, butter, vanilla, chocolate coating",
+  "ing_ar": "سميد، سكر، كريمة طازجة، زبدة، فانيلا، غلاف شوكولاتة"
+ },
+ {
+  "id": "rocky-road",
+  "kcal": 75,
+  "allergens": [
+   "gluten",
+   "milk",
+   "nuts",
+   "soy"
+  ],
+  "cat": "desserts",
+  "img": "img/rocky-road.jpg",
+  "en": "Rocky Road Bites",
+  "ar": "روكي رود",
+  "price": 16,
+  "ing_en": "Milk chocolate, marshmallows, biscuit pieces, roasted nuts, cocoa",
+  "ing_ar": "شوكولاتة حليب، مارشميلو، قطع بسكويت، مكسرات محمصة، كاكاو"
+ },
+ {
+  "id": "coconut-berry",
+  "kcal": 715,
+  "allergens": [
+   "gluten",
+   "milk",
+   "egg"
+  ],
+  "cat": "desserts",
+  "img": "img/coconut-berry.jpg",
+  "en": "Coconut Berry Slice",
+  "ar": "كوكونت كيك",
+  "price": 26,
+  "ing_en": "Vanilla sponge, cream filling, berry compote, whipped cream, coconut flakes",
+  "ing_ar": "إسفنج فانيلا، حشوة كريمة، كومبوت توت، كريمة مخفوقة، رقائق جوز الهند"
+ },
+ {
+  "id": "cinnabon",
+  "kcal": 443,
+  "allergens": [
+   "gluten",
+   "milk",
+   "egg"
+  ],
+  "winter": true,
+  "cat": "desserts",
+  "img": "img/dessert-9.jpg",
+  "en": "Cinnamon Roll",
+  "ar": "سينامون رول",
+  "price": 26,
+  "ing_en": "Cinnamon roll, cream cheese frosting, caramel drizzle, cinnamon crumble",
+  "ing_ar": "لفائف القرفة، كريمة الجبن، صوص كراميل، فتات القرفة"
+ },
+ {
+  "id": "hanini-creme-brulee",
+  "kcal": 388,
+  "allergens": [
+   "gluten",
+   "milk",
+   "egg"
+  ],
+  "winter": true,
+  "cat": "desserts",
+  "img": "img/dessert-10.jpg",
+  "en": "Hanini Crème Brûlée",
+  "ar": "حنيني كريم بروليه",
+  "price": 22,
+  "ing_en": "Date and brown-bread hanini base, vanilla custard, caramelised sugar top",
+  "ing_ar": "حنيني بالتمر وخبز البر، كاسترد فانيلا، طبقة سكر مكرمل"
+ },
+ {
+  "id": "madrid-cheesecake",
+  "kcal": 450,
+  "allergens": [
+   "gluten",
+   "milk",
+   "egg"
+  ],
+  "cat": "desserts",
+  "img": "img/madrid-cheesecake.jpg",
+  "en": "Madrid Cheesecake",
+  "ar": "تشيز كيك مدريد",
+  "price": 29,
+  "ing_en": "Cream cheese, fresh cream, sugar, eggs, vanilla, biscuit base",
+  "ing_ar": "جبنة كريمية، كريمة طازجة، سكر، بيض، فانيلا، قاعدة بسكويت"
+ },
+ {
+  "id": "biscoff-cake",
+  "kcal": 875,
+  "allergens": [
+   "gluten",
+   "milk",
+   "egg",
+   "soy"
+  ],
+  "cat": "desserts",
+  "img": "img/biscoff-cake.jpg",
+  "en": "Biscoff Layer Cake",
+  "ar": "بسكت كيك",
+  "price": 22,
+  "ing_en": "Biscoff spread, cream cheese, fresh cream, vanilla sponge, biscuit crumble",
+  "ing_ar": "بسكوف، جبنة كريمية، كريمة طازجة، إسفنج فانيلا، فتات بسكويت"
+ }
+]
