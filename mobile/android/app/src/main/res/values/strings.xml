@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">OTTO</string>
+    <string name="title_activity_main">OTTO</string>
+    <string name="package_name">sa.otto.app</string>
+    <string name="custom_url_scheme">sa.otto.app</string>
+</resources>

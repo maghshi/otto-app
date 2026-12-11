@@ -1,10 +1,12 @@
 {
   "appId": "sa.otto.app",
   "appName": "OTTO",
-  "webDir": "../web/dist",
+  "webDir": "www",
   "server": {
-    "url": "https://YOUR-PROJECT.web.app",
-    "cleartext": false
+    "url": "https://otto-test-59c80.web.app",
+    "cleartext": false,
+    "allowNavigation": ["*"]
   },
-  "ios": { "contentInset": "always" }
+  "ios": { "contentInset": "always", "backgroundColor": "#02130d" },
+  "android": { "backgroundColor": "#02130d" }
 }
