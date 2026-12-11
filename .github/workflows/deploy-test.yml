@@ -2,6 +2,7 @@
 # Needs, in the repository settings:
 #   Variables → FIREBASE_PROJECT_ID          (the test project id)
 #   Secrets   → FIREBASE_SERVICE_ACCOUNT     (the service-account JSON, pasted whole)
+#   Secrets   → MOYASAR_SECRET_KEY           (the Moyasar TEST secret key, sk_test_…; copied into Google Secret Manager on deploy)
 # NOTE: written from the Firebase docs but not yet run — expect to adjust it on the first deploy.
 name: Deploy to test
 on:
@@ -20,8 +21,15 @@ jobs:
       - name: Deploy to Firebase
         env:
           SA_JSON: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+          MOYASAR_SECRET_KEY: ${{ secrets.MOYASAR_SECRET_KEY }}
           GOOGLE_APPLICATION_CREDENTIALS: ${{ runner.temp }}/sa.json
         run: |
           printf '%s' "$SA_JSON" > "$GOOGLE_APPLICATION_CREDENTIALS"
+          case "$MOYASAR_SECRET_KEY" in
+            sk_live_*) echo "MOYASAR_SECRET_KEY is a LIVE key. The test environment only accepts sk_test_ keys."; exit 1 ;;
+            sk_test_*) printf '%s' "$MOYASAR_SECRET_KEY" | npx --yes firebase-tools@latest functions:secrets:set MOYASAR_SECRET_KEY --data-file=- --project "${{ vars.FIREBASE_PROJECT_ID }}" --force ;;
+            "") echo "No MOYASAR_SECRET_KEY secret in GitHub; using the one already in Secret Manager, if any." ;;
+            *) echo "MOYASAR_SECRET_KEY does not look like a Moyasar secret key (expected sk_test_…)."; exit 1 ;;
+          esac
           npx --yes firebase-tools@latest deploy --project "${{ vars.FIREBASE_PROJECT_ID }}" --non-interactive --force
           rm -f "$GOOGLE_APPLICATION_CREDENTIALS"

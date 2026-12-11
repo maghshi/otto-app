@@ -36,14 +36,15 @@ straight into GitHub Secrets or Google Secret Manager, typed by you.
 1. Create an account at moyasar.com. A new account starts in test mode with test keys; no contract is needed to test.
 2. Publishable **test** key (`pk_test_…`): put it in `web/firebase-config.js` → `moyasar.publishableKey`.
    Also paste the form's script and stylesheet addresses from Moyasar's "Basic integration" guide into `moyasar.js` and `moyasar.css`.
-3. Secret **test** key (`sk_test_…`): in Google Cloud Console → **Security → Secret Manager → Create secret**, name it exactly
-   `MOYASAR_SECRET_KEY`, paste the key as the value. Do not put it anywhere else.
+3. Secret **test** key (`sk_test_…`): GitHub repo → **Settings → Secrets and variables → Actions → New repository secret**,
+   name it exactly `MOYASAR_SECRET_KEY`, paste the key as the value. The deploy copies it into Google Secret Manager,
+   and refuses a live key. Do not put it anywhere else.
 4. Test cards are listed in Moyasar's testing guide (a mada and a Visa number that approve, and ones that fail).
 
 ## 4. Deploy (about 15 minutes, then a few minutes per deploy)
 
 1. Google Cloud Console → **IAM → Service accounts → Create**, for example `github-deploy`. Grant it the roles Firebase lists for
-   CI deploys (Firebase Admin, Cloud Functions Admin, Service Account User, Secret Manager Secret Accessor are the usual set).
+   CI deploys (Firebase Admin, Cloud Functions Admin, Service Account User, Secret Manager Admin are the usual set).
    Create a JSON key for it and download it.
 2. GitHub repo → **Settings → Secrets and variables → Actions:**
    - Variables → `FIREBASE_PROJECT_ID` = your test project id.
