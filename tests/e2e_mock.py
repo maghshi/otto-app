@@ -133,6 +133,19 @@ async def main():
         ok('admin sign-in ended the customer session', await pg.evaluate('S.profile')==None)
         srv=await pg.evaluate("(()=>{const d=JSON.parse(localStorage.getItem('otto-mock-server-v1'));return [d.orders[0].status,d.bookings.map(b=>b.status)]})()")
         ok('admin status changes stored', srv==[1,['confirmed','confirmed','cancelled']], srv)
+        # --- switches and seasonal theme ---
+        await ad.click('[data-as="app"]'); await ad.wait_for_timeout(300)
+        await ad.click('[data-a="app.order.delivery"]'); await ad.click('[data-a="app.show.nights"]'); await ad.wait_for_timeout(200); await ad.screenshot(path='/tmp/shots/d_app.png')
+        await ad.click('[data-act="adsave"]'); await ad.wait_for_timeout(700)
+        await ad.click('[data-as="theme"]'); await ad.click('[data-th="winter"]'); await ad.wait_for_timeout(200); await ad.screenshot(path='/tmp/shots/d_theme.png',full_page=True)
+        await ad.click('[data-act="adsave"]'); await ad.wait_for_timeout(700)
+        await pg.set_viewport_size({'width':390,'height':844}); await pg.goto(BASE+'/index.html?mock#home'); await pg.wait_for_timeout(900)
+        ok('hidden section is gone from home, others stay', await pg.evaluate("!document.querySelector('.tiles a[href=\"#nights\"]')&&!!document.querySelector('.tiles a[href=\"#courses\"]')"))
+        ok('delivery switched off for the customer', await pg.evaluate("APP.order.delivery===false&&APP.order.car===true&&S.mode==='car'"))
+        ok('season theme colours and greeting applied', await pg.evaluate("getComputedStyle(document.documentElement).getPropertyValue('--green').trim()==='#603620'&&!!document.querySelector('.ssn')"))
+        await pg.screenshot(path='/tmp/shots/c_theme.png',full_page=True)
+        await pg.goto(BASE+'/index.html?mock#nights'); await pg.wait_for_timeout(400)
+        ok('a hidden section cannot be opened by its address', await pg.evaluate("route()")=='home')
         # --- screenshots of the admin for a visual check (dark system theme on purpose: the panel keeps its own light theme) ---
         await ad.emulate_media(color_scheme='dark')
         for sec in ['dash','orders','bookings','exp','team']:

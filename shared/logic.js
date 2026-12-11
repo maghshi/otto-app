@@ -147,3 +147,33 @@ export function bookingQuote({ exp, ref, date, seats, booked, now }) {
 }
 export const validPhoneSA = (p) => /^(\+?966|0)?5\d{8}$/.test(String(p || '').replace(/[\s-]/g, ''));
 export const e164SA = (p) => '+966' + String(p).replace(/[\s-]/g, '').replace(/^(\+?966|0)/, '');
+
+/** What the admin has switched on or off in the app. Anything not set is on. */
+export const APP_KEYS = { show: ['menu', 'store', 'loyalty', 'pass', 'courses', 'events', 'nights', 'moment'], order: ['car', 'delivery', 'cod', 'card'], moment: ['home'] };
+export function appCfg(raw) {
+  const out = {};
+  for (const g of Object.keys(APP_KEYS)) { out[g] = {}; for (const k of APP_KEYS[g]) out[g][k] = !(raw && raw[g] && raw[g][k] === false); }
+  return out;
+}
+/** '' when an order with this mode / payment / cart is allowed by the admin's switches, otherwise an error code. */
+export function orderBlocked(app, { mode, pay, cart, catalog }) {
+  if (mode !== 'car' && mode !== 'delivery') return 'mode_unavailable';
+  if (!app.order[mode]) return 'mode_unavailable';
+  if (!app.order[pay === 'card' ? 'card' : 'cod']) return 'pay_unavailable';
+  for (const c of Array.isArray(cart) ? cart : []) {
+    const it = catalog.get(c && c.id);
+    if (it && !app.show[it.cat === 'beans' ? 'store' : 'menu']) return 'section_unavailable';
+  }
+  return '';
+}
+/** The theme in force right now: the admin's theme inside its date range, otherwise null (the standard OTTO look). */
+export function themeNow(raw, now) {
+  const hex = (v) => (typeof v === 'string' && /^#[0-9a-fA-F]{6}$/.test(v) ? v : null);
+  if (!raw || typeof raw !== 'object' || !raw.id || raw.id === 'otto') return null;
+  const day = dayKey(now), ok = (v) => typeof v === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v);
+  if (ok(raw.from) && day < raw.from) return null;
+  if (ok(raw.to) && day > raw.to) return null;
+  const primary = hex(raw.primary), accent = hex(raw.accent), hi = hex(raw.hi), deep = hex(raw.deep);
+  if (!primary || !accent || !hi || !deep) return null;
+  return { id: String(raw.id), primary, accent, hi, deep, motif: Math.abs(Math.round(+raw.motif || 0)) % 6, greet_ar: String(raw.greet_ar || '').slice(0, 80), greet_en: String(raw.greet_en || '').slice(0, 80) };
+}

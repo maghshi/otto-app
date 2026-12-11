@@ -76,3 +76,24 @@ test('Riyadh day key and phone normalisation', () => {
   assert.equal(L.e164SA('0512345678'), '+966512345678'); assert.equal(L.e164SA('+966 51 234 5678'), '+966512345678');
   assert.equal(L.validPhoneSA('0412345678'), false);
 });
+
+test('admin switches: hidden delivery / payment / section block an order', () => {
+  const cat = new Map([['a', { id: 'a', cat: 'drinks' }], ['b', { id: 'b', cat: 'beans' }]]);
+  const all = L.appCfg(null);
+  assert.equal(L.orderBlocked(all, { mode: 'delivery', pay: 'card', cart: [{ id: 'a' }], catalog: cat }), '');
+  const noDel = L.appCfg({ order: { delivery: false } });
+  assert.equal(L.orderBlocked(noDel, { mode: 'delivery', pay: 'cod', cart: [], catalog: cat }), 'mode_unavailable');
+  assert.equal(L.orderBlocked(noDel, { mode: 'car', pay: 'cod', cart: [], catalog: cat }), '');
+  assert.equal(L.orderBlocked(L.appCfg({ order: { card: false } }), { mode: 'car', pay: 'card', cart: [], catalog: cat }), 'pay_unavailable');
+  assert.equal(L.orderBlocked(L.appCfg({ show: { store: false } }), { mode: 'car', pay: 'cod', cart: [{ id: 'b' }], catalog: cat }), 'section_unavailable');
+  assert.equal(L.orderBlocked(all, { mode: 'boat', pay: 'cod', cart: [], catalog: cat }), 'mode_unavailable');
+});
+test('theme: only inside its dates, only with valid colours, classic means none', () => {
+  const now = Date.parse('2026-12-12T09:00:00Z'), th = { id: 'winter', primary: '#603620', accent: '#CB9650', hi: '#8F2E28', deep: '#2a170c', motif: 0, greet_ar: 'x' };
+  assert.equal(L.themeNow({ ...th, id: 'otto' }, now), null);
+  assert.equal(L.themeNow(th, now).primary, '#603620');
+  assert.equal(L.themeNow({ ...th, from: '2026-12-13' }, now), null);
+  assert.equal(L.themeNow({ ...th, to: '2026-12-11' }, now), null);
+  assert.equal(L.themeNow({ ...th, from: '2026-12-01', to: '2026-12-31' }, now).id, 'winter');
+  assert.equal(L.themeNow({ ...th, primary: 'red;}' }, now), null);
+});

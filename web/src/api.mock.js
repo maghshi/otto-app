@@ -21,7 +21,7 @@ const emit = () => { persist(); subs.forEach((f) => { try { f(); } catch (e) { c
 // Another tab (for example the admin panel) changed the demo data: reload it so both stay in step.
 window.addEventListener('storage', (e) => { if (e.key !== KEY || !e.newValue) return; try { D = Object.assign(D, JSON.parse(e.newValue)); } catch (x) { return; } subs.forEach((f) => { try { f(); } catch (x) { console.error(x); } }); });
 const watch = (fn) => { const f = () => fn(); subs.add(f); setTimeout(f, 0); return () => subs.delete(f); };
-const cfg = (now) => ({ main: L.mainCfg(D.config.main, DEFAULT_MAIN), menu: D.config.menu || DEFAULT_MENU, exp: D.config.exp || defaultExp(now), moment: D.config.moment || DEFAULT_MOMENT });
+const cfg = (now) => ({ main: L.mainCfg(D.config.main, DEFAULT_MAIN), menu: D.config.menu || DEFAULT_MENU, exp: D.config.exp || defaultExp(now), moment: D.config.moment || DEFAULT_MOMENT , app: L.appCfg(D.config.app) });
 const me = () => { if (!D.session || D.session.admin) throw err('sign_in_required'); return D.session.uid; };
 const user = (uid) => { const u = D.users[uid]; if (!u) throw err('profile_missing'); return u; };
 let pendingPhone = null;
@@ -60,6 +60,7 @@ export const api = {
     const uid = me(), now = Date.now(), c = cfg(now), u = user(uid);
     if (d.mode === 'car' && !(d.car && d.car.model && d.car.color)) throw err('car_details_required');
     if (d.mode === 'delivery' && !(d.addr && d.addr.district && d.addr.street)) throw err('address_required');
+    const off = L.orderBlocked(c.app, { mode: d.mode, pay: d.pay, cart: d.cart, catalog }); if (off) throw err(off);
     const q = L.quote({ cart: d.cart, catalog, main: c.main, menu: c.menu, user: u, mode: d.mode, useFree: !!d.useFree, usePts: !!d.usePts, now });
     if (!q.ok) throw err(q.error, { id: q.id });
     const card = d.pay === 'card' && q.total > 0;
@@ -73,6 +74,7 @@ export const api = {
   async setArrived(id) { const o = D.orders.find((x) => x.id === id && x.uid === me()); if (!o) throw err('order_not_found'); o.arrived = true; emit(); },
   async startPass() {
     const uid = me(), now = Date.now(), c = cfg(now), u = user(uid);
+    if (!c.app.show.pass) throw err('section_unavailable');
     if (L.passState(u.pass, now).alive) throw err('pass_already_active');
     const id = rid(); D.passOrders[id] = { uid, price: c.main.pass.price, days: c.main.pass.days, status: 'pending' }; persist();
     return later({ id, amount: Math.round(c.main.pass.price * 100), total: c.main.pass.price });
@@ -87,6 +89,7 @@ export const api = {
     const uid = me(), now = Date.now(), c = cfg(now), u = user(uid), key = L.seatKey(d.ref, d.date);
     const q = L.bookingQuote({ exp: c.exp, ref: d.ref, date: d.date, seats: d.seats, booked: D.seats[key] || 0, now });
     if (!q.ok) throw err(q.error, { left: q.left });
+    if (!c.app.show[q.type]) throw err('section_unavailable');
     const paid = q.total > 0;
     D.seats[key] = (D.seats[key] || 0) + q.seats;
     const b = { id: rid(), uid, no: no('BK'), kind: q.type, ref: d.ref, ar: q.item.ar, en: q.item.en, date: d.date, time: q.item.time, seats: q.seats, total: q.total,

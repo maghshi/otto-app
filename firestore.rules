@@ -11,7 +11,7 @@ service cloud.firestore {
     // App settings edited from the admin panel. Everyone reads them; only admins change them.
     match /config/{section} {
       allow read: if true;
-      allow write: if (section in ['banner', 'exp', 'moment'] && can('content')) || (section in ['menu', 'main'] && can('prices'));
+      allow write: if (section in ['banner', 'exp', 'moment', 'app', 'theme'] && can('content')) || (section in ['menu', 'main'] && can('prices'));
     }
     // The admin team list. Changed only through the adminTeam Cloud Function.
     match /admins/{email} { allow read: if isSuper(); allow write: if false; }

@@ -12,7 +12,7 @@
 @font-face{font-family:"Shaheen";src:url("fonts/shaheen-bold.otf") format("opentype");font-weight:700;font-display:swap}
 @font-face{font-family:"Shaheen";src:url("fonts/shaheen-extrabold.otf") format("opentype");font-weight:800;font-display:swap}
 /* OTTO brand palette (guideline v1.1): Liver #603620, Antique White #F7EDD4, Black Leather Jacket #294222, Laurel #B0C0A3, Aztec Gold #CB9650, Burnt Umber #8F2E28 */
-:root{--brown:#603620;--cream:#F7EDD4;--green:#294222;--laurel:#B0C0A3;--gold:#CB9650;--red:#8F2E28;
+:root{--deep:#02130d;--brown:#603620;--cream:#F7EDD4;--green:#294222;--laurel:#B0C0A3;--gold:#CB9650;--red:#8F2E28;
   --bg:#F7EDD4;--card:#FFF9EA;--fg:#23301f;--mute:#6b6a55;--line:#e2d6b6;--field:#fffdf5;--shell:#1c2e18;
   --en:"Bahnschrift","Shaheen",system-ui,sans-serif;--ar:"Shaheen","Bahnschrift",system-ui,sans-serif;
   --st:env(safe-area-inset-top,0px);--sb:env(safe-area-inset-bottom,0px)}
@@ -57,9 +57,9 @@ button.qr{border:0;cursor:pointer}.pass .qr{width:108px;height:108px}.okline{dis
 
 <style>
 #app{max-width:480px;margin:0 auto;min-height:100vh;min-height:100dvh;background:var(--bg);position:relative;display:flex;flex-direction:column}
-.top{position:sticky;top:0;z-index:20;background:#02130d;color:var(--cream);padding:calc(10px + var(--st)) 16px 10px;display:flex;align-items:center;gap:10px;transition:background .3s}
+.top{position:sticky;top:0;z-index:20;background:var(--deep);color:var(--cream);padding:calc(10px + var(--st)) 16px 10px;display:flex;align-items:center;gap:10px;transition:background .3s}
 .top.over{background:transparent;margin-bottom:calc(-60px - var(--st))}
-.top.over.solid{background:#02130d}
+.top.over.solid{background:var(--deep)}
 .top .lg{height:26px;width:71px;fill:currentColor}
 .top .demo{font-size:10.5px;font-weight:700;letter-spacing:.02em;border:1px solid rgba(247,237,212,.32);border-radius:99px;padding:2px 9px;opacity:.9}
 .top .sp{flex:1}
@@ -152,7 +152,7 @@ html[dir=ltr] .h1{font-size:30px}
 .backlink{display:block;text-align:center;margin-top:16px;font-weight:800;color:var(--fg);text-decoration:none;min-height:44px;line-height:44px}
 
 /* home hub: banner, services, sections */
-.bn{margin:-16px -16px 0;position:relative;background:#02130d;border-radius:0 0 26px 26px;overflow:hidden}
+.bn{margin:-16px -16px 0;position:relative;background:var(--deep);border-radius:0 0 26px 26px;overflow:hidden}
 .bn::before{content:"";position:absolute;inset:0 0 auto 0;height:calc(96px + var(--st));background:linear-gradient(rgba(2,19,13,.6),transparent);z-index:1;pointer-events:none}
 .bns{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}.bns::-webkit-scrollbar{display:none}
 .bnd{position:absolute;left:16px;right:16px;bottom:12px;display:flex;align-items:center;gap:5px;direction:ltr}
@@ -165,7 +165,7 @@ html[dir=rtl] .bnd{flex-direction:row-reverse}
 html[dir=rtl] .bnd [data-b][aria-current=true]::after{transform-origin:right}
 @keyframes fill{from{transform:scaleX(0)}}
 .bnd [data-bs]{width:26px;height:26px;border-radius:50%;color:var(--cream);font-family:var(--en);font-size:17px;line-height:1;opacity:.75;flex:none}
-.bsl{--c:#02130d;--tx:#F7EDD4;--k:#CB9650;--cb:#CB9650;--ct:#23301f;--mc:#CB9650;flex:0 0 100%;min-width:0;scroll-snap-align:center;height:clamp(310px,88vw,380px);position:relative;overflow:hidden;background:var(--c);color:var(--tx);text-decoration:none;direction:ltr}
+.bsl{--c:var(--deep);--tx:#F7EDD4;--k:#CB9650;--cb:#CB9650;--ct:#23301f;--mc:#CB9650;flex:0 0 100%;min-width:0;scroll-snap-align:center;height:clamp(310px,88vw,380px);position:relative;overflow:hidden;background:var(--c);color:var(--tx);text-decoration:none;direction:ltr}
 .bsl .ph{position:absolute;top:0;left:-19%;height:100%;aspect-ratio:4/3;-webkit-mask:linear-gradient(to right,#000 62%,transparent 96%);mask:linear-gradient(to right,#000 62%,transparent 96%)}
 .bsl .ph img{width:100%;height:100%;object-fit:cover;animation:kb 12s ease-in-out infinite alternate}
 .bsl .mo{position:absolute;left:-30%;top:50%;width:74%;aspect-ratio:1;transform:translateY(-50%)}
@@ -204,9 +204,9 @@ html[dir=ltr] .bsl b{font-family:var(--en);font-stretch:75%;text-transform:upper
 .mine svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
 .mine b{margin-inline-start:auto;background:var(--red);color:var(--cream);min-width:20px;height:20px;border-radius:10px;display:grid;place-items:center;font-size:12px;padding:0 6px}
 .tiles.ph2{gap:10px}
-.ptile{position:relative;overflow:hidden;isolation:isolate;border-radius:18px;height:176px;background:#02130d;color:var(--cream);text-decoration:none;display:flex;flex-direction:column;justify-content:flex-end;padding:14px}
+.ptile{position:relative;overflow:hidden;isolation:isolate;border-radius:18px;height:176px;background:var(--deep);color:var(--cream);text-decoration:none;display:flex;flex-direction:column;justify-content:flex-end;padding:14px}
 .ptile img{position:absolute;top:0;left:0;width:100%;height:72%;object-fit:cover;z-index:-2;transition:transform .5s}
-.ptile::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(to top,#02130d 30%,transparent 52%)}
+.ptile::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(to top,var(--deep) 30%,transparent 52%)}
 .ptile:hover img{transform:scale(1.05)}
 .ptile b{font-size:19px;font-weight:800}.ptile span{font-size:12px;opacity:.9;line-height:1.35}
 .tiles.sm{gap:10px}.tiles.sm .tile{min-height:92px;padding:12px 14px;border-radius:16px}
@@ -422,7 +422,7 @@ label.f input,label.f textarea,label.f select{display:block;width:100%;margin-to
 #toast.on{opacity:1;transform:translate(-50%,0)}
 
 /* ===== Admin panel v2: sidebar shell on a light work surface ===== */
-body.adm{--bg:#F5F0E2;--card:#FFFDF7;--fg:#1c2a19;--mute:#6d725f;--line:#E6DDC6;--field:#fff;color-scheme:light;background:#F5F0E2;color:var(--fg)}
+body.adm{--green:#294222;--gold:#CB9650;--red:#8F2E28;--deep:#02130d;--bg:#F5F0E2;--card:#FFFDF7;--fg:#1c2a19;--mute:#6d725f;--line:#E6DDC6;--field:#fff;color-scheme:light;background:#F5F0E2;color:var(--fg)}
 .adm #app{max-width:none;margin:0;background:var(--bg)}
 .ad{display:block;min-height:100vh;min-height:100dvh}
 .ads{position:fixed;inset-block:0;inset-inline-start:0;width:264px;z-index:40;background:#0b1f14;color:var(--cream);display:flex;flex-direction:column;padding:calc(18px + var(--st)) 14px calc(14px + var(--sb))}
@@ -478,6 +478,21 @@ body.adm{--bg:#F5F0E2;--card:#FFFDF7;--fg:#1c2a19;--mute:#6d725f;--line:#E6DDC6;
   .adh .mn{display:grid;width:40px;height:40px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);color:var(--fg);padding:9px;flex:none;cursor:pointer}
   .adh #adchip{display:none}.adb{padding:16px 14px 120px}.adf{padding:10px 14px calc(10px + var(--sb))}.cg{grid-template-columns:1fr}.kc b{font-size:28px}.kc.hi b{font-size:32px}.ki{width:30px;height:30px;padding:6px}
 }
+
+/* seasonal greeting strip + admin switches and theme editor */
+.ssn{display:flex;align-items:center;gap:12px;margin:14px 0 0;padding:12px 14px;border-radius:16px;background:var(--green);color:var(--cream);font-weight:800;font-size:15px;position:relative;overflow:hidden}
+.ssn .motif{width:30px;height:30px;flex:none;color:var(--gold)}.ssn::after{content:"";position:absolute;inset-inline-end:-30px;inset-block:-30px;width:110px;border-radius:50%;background:var(--gold);opacity:.14}
+.swr{display:flex;align-items:center;gap:14px;padding:13px 0;border-bottom:1px solid var(--line);cursor:pointer}.swr:last-child{border-bottom:0}.swr>span{flex:1;min-width:0}.swr b{display:block;font-weight:800;font-size:15px}.swr small{display:block;color:var(--mute);font-size:12.5px}
+.sw{appearance:none;-webkit-appearance:none;width:48px;height:28px;border-radius:14px;background:#D9D0BA;position:relative;flex:none;cursor:pointer;transition:background .15s;margin:0}.sw::after{content:"";position:absolute;top:3px;inset-inline-start:3px;width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25);transition:transform .15s}
+.sw:checked{background:var(--green)}.sw:checked::after{transform:translateX(20px)}html[dir=rtl] .sw:checked::after{transform:translateX(-20px)}
+.thg{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));margin-bottom:16px}
+.thc{border:2px solid var(--line);border-radius:16px;background:var(--card);padding:10px;text-align:start;cursor:pointer;font:inherit;color:inherit}.thc[aria-pressed=true]{border-color:var(--green);box-shadow:0 0 0 3px rgba(41,66,34,.12)}
+.thc .sws{display:flex;height:54px;border-radius:10px;overflow:hidden;margin-bottom:8px}.thc .sws i{flex:1}.thc .sws i:first-child{flex:2}.thc b{display:block;font-weight:800;font-size:14.5px}.thc small{color:var(--mute);font-size:12px}
+.clr{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(130px,1fr))}.clr label{display:flex;align-items:center;gap:10px;font-size:13px;font-weight:700;color:var(--mute)}.clr input[type=color]{width:44px;height:44px;border:1px solid var(--line);border-radius:12px;padding:3px;background:var(--field);cursor:pointer;flex:none}
+.pvw{border-radius:22px;overflow:hidden;border:1px solid var(--line);max-width:340px;background:#F7EDD4;color:#23301f;box-shadow:0 10px 30px rgba(41,66,34,.12)}
+.pvw .ph{padding:14px 16px 46px;color:#F7EDD4}.pvw .ph .lg{height:22px;width:60px;fill:currentColor;display:block}.pvw .ph b{display:block;font-size:20px;font-weight:800;margin-top:22px}.pvw .ph small{font-family:var(--en);letter-spacing:.2em;font-size:10px;font-weight:700}
+.pvw .pb2{padding:0 14px 16px;margin-top:-26px}.pvw .pg{border-radius:14px;padding:11px 12px;color:#F7EDD4;font-weight:800;font-size:13.5px;display:flex;align-items:center;gap:10px}.pvw .pg .motif{width:24px;height:24px;flex:none}
+.pvw .pc{border-radius:14px;padding:12px;margin-top:10px;color:#F7EDD4;font-weight:800;font-size:13.5px}.pvw .pbt{display:block;border-radius:12px;padding:11px;margin-top:10px;text-align:center;font-weight:800;font-size:14px;color:#F7EDD4}.pvw .pvk{display:inline-block;border-radius:99px;padding:2px 10px;font-size:11.5px;color:#fff;margin-inline-start:6px}
 </style>
 <div id="sheet" hidden></div>
 <div id="toast" role="status" aria-live="polite"></div>
@@ -509,14 +524,17 @@ const MOTIF=i=>/Ethiopia/.test(i.ing_en)?1:2;
 // ===== Live configuration: defaults come from /shared; the admin panel saves overrides to the backend =====
 const iso=ts=>{const d=new Date(ts);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 const fromIso=s=>new Date(s+'T00:00').getTime();
-const SECS=['main','banner','exp','moment','menu'];
+const SECS=['main','banner','exp','moment','menu','app','theme'];
 ITEMS.forEach(it=>{ it._p=it.price; (it.options||[]).forEach(o=>{ o._p=o.price; o._sale=o.sale; }); });
-const DEF={main:clone(DF.DEFAULT_MAIN),banner:clone(DF.DEFAULT_BANNER),exp:DF.defaultExp(Date.now()),moment:clone(DF.DEFAULT_MOMENT),menu:{prices:{},oprices:{},avail:{}}};
+const DEF={main:clone(DF.DEFAULT_MAIN),banner:clone(DF.DEFAULT_BANNER),exp:DF.defaultExp(Date.now()),moment:clone(DF.DEFAULT_MOMENT),menu:{prices:{},oprices:{},avail:{}},app:clone(DF.DEFAULT_APP),theme:clone(DF.DEFAULT_THEME)};
 const OKEY='otto-cfg-cache-v1'; // last settings seen, so the first paint is right before the backend answers
 let O={}; try{ const o=JSON.parse(localStorage.getItem(OKEY)||'{}'); if(o&&typeof o==='object') O=o; }catch(e){}
 const cacheO=()=>{try{localStorage.setItem(OKEY,JSON.stringify(O))}catch(e){}};
 const eff=sec=>O[sec]&&typeof O[sec]==='object'?O[sec]:DEF[sec];
-let BANNER=[], HID=new Set(), SOLD=new Set();
+let BANNER=[], HID=new Set(), SOLD=new Set(), APP=LG.appCfg(null), THEME=null;
+function applyTheme(){ const st=document.documentElement.style, t=window.OTTO_ADMIN?null:THEME;
+  [['--green','primary'],['--gold','accent'],['--red','hi'],['--deep','deep']].forEach(([v,k])=>{ if(t) st.setProperty(v,t[k]); else st.removeProperty(v); });
+  const mt=document.querySelector('meta[name=theme-color]'); if(mt) mt.setAttribute('content',t?t.deep:'#02130d'); }
 function applyCfg(){
   CFGMAIN=LG.mainCfg(eff('main'),DF.DEFAULT_MAIN);
   const num=(v,d,min)=>v!==''&&v!=null&&Number.isFinite(+v)&&+v>=(min||0)?+v:d;
@@ -540,6 +558,11 @@ function applyCfg(){
     if(av[it.id]==='hidden') HID.add(it.id); else if(av[it.id]==='soldout') SOLD.add(it.id);
   });
   BANNER=(Array.isArray(eff('banner').slides)?eff('banner').slides:[]).filter(s=>s&&s.on!==false);
+  APP=LG.appCfg(eff('app')); THEME=LG.themeNow(eff('theme'),Date.now()); applyTheme();
+  BANNER=BANNER.filter(b=>{ const h=String(b.href||b.link||b.to||'').replace(/^#/,''); return !(h in APP.show)||APP.show[h]; });
+  if(typeof S==='object'&&S){ if(!APP.order[S.mode]){ const m=['car','delivery'].find(k=>APP.order[k]); if(m) S.mode=m; }
+    if(S.payM==='card'&&!APP.order.card) S.payM='cod'; else if(S.payM!=='card'&&!APP.order.cod&&APP.order.card) S.payM='card';
+    if(S.mo&&S.mo.where==='home'&&!APP.moment.home) S.mo.where='otto'; }
 }
 const blobUrl=id=>API.imageUrl(id);
 const LINKS={menu:['#menu','data-cat="drinks"'],'menu-winter':['#menu','data-cat="winter"'],store:['#store',''],pass:['#pass',''],loyalty:['#loyalty',''],courses:['#courses',''],events:['#events',''],nights:['#nights',''],moment:['#moment','']};
@@ -590,7 +613,7 @@ const ICON={
 };
 
 function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.remove('on'),1400)}
-function route(){ if(window.OTTO_ADMIN) return 'admin'; const h=(location.hash||'').slice(1);return ['home','menu','loyalty','store','cart','order','pass','courses','events','nights','moment','bookings','account'].includes(h)?h:'home'}
+function route(){ if(window.OTTO_ADMIN) return 'admin'; const h=(location.hash||'').slice(1);return ['home','menu','loyalty','store','cart','order','pass','courses','events','nights','moment','bookings','account'].includes(h)&&APP.show[h]!==false?h:'home'}
 function go(h){ if(route()===h) render(); else location.hash=h; }
 
 // ===== Views =====
@@ -615,26 +638,28 @@ function vHome(){
       <div class="bnd" ${slides.length>1?'':'hidden'}><button data-bs="-1" aria-label="${L('السابق','Previous')}">‹</button>${slides.map((s,k)=>`<button data-b="${k}" aria-current="${k===0}" aria-label="${k+1}"></button>`).join('')}<button data-bs="1" aria-label="${L('التالي','Next')}">›</button></div>
     </section>
     ${active?`<a class="ordbar" href="#order"><span><b>${L('طلبك','Order')} <span class="num">${o.no}</span></b><br><span class="sm">${L(...ST[o.mode][o.status])}</span></span><span class="go">${L('تابع ←','Track →')}</span></a>`:''}
-    <a class="hl" href="#loyalty"><div class="hd"><b>${L('بطاقة الولاء','Loyalty card')}</b><span>${S.profile?L('بطاقتي ←','My card →'):L('فعّل بطاقتك ←','Activate →')}</span></div>
+    ${THEME&&L(THEME.greet_ar,THEME.greet_en)?`<div class="ssn"><i class="motif m${THEME.motif}"></i><span>${esc(L(THEME.greet_ar,THEME.greet_en))}</span></div>`:''}
+    ${APP.show.loyalty?`<a class="hl" href="#loyalty"><div class="hd"><b>${L('بطاقة الولاء','Loyalty card')}</b><span>${S.profile?L('بطاقتي ←','My card →'):L('فعّل بطاقتك ←','Activate →')}</span></div>
       ${dots()}
-      <div class="ft"><span><b>${S.stamps}/${g}</b>${L('أختام','Stamps')}</span><span><b>${S.points}</b>${L('نقطة','Points')}</span><span><b>${S.freeDrinks}</b>${L('مشروب مجاني','Free drinks')}</span></div></a>
-    ${alive?`<a class="hl gold" href="#pass"><div class="hd"><b>${L('اشتراك قهوة اليوم','Coffee of the Day pass')}</b><span>${L('اشتراكي ←','My pass →')}</span></div>
+      <div class="ft"><span><b>${S.stamps}/${g}</b>${L('أختام','Stamps')}</span><span><b>${S.points}</b>${L('نقطة','Points')}</span><span><b>${S.freeDrinks}</b>${L('مشروب مجاني','Free drinks')}</span></div></a>`:''}
+    ${!APP.show.pass?'':alive?`<a class="hl gold" href="#pass"><div class="hd"><b>${L('اشتراك قهوة اليوم','Coffee of the Day pass')}</b><span>${L('اشتراكي ←','My pass →')}</span></div>
         <div class="row"><span class="big">${left}</span><span class="sm" style="padding-bottom:4px">${passPaused()?L(`يوم متبقي من ${P.days} · موقف مؤقتاً`,`day${left===1?'':'s'} left of ${P.days} · paused`):L(`يوم متبقي من ${P.days} · ساري لين ${fdate(S.pass.end)}`,`day${left===1?'':'s'} left of ${P.days} · valid until ${fdate(S.pass.end)}`)}</span></div>
         <div class="bar"><i style="width:${Math.round(left/P.days*100)}%"></i></div>
         <div class="sm" style="margin-top:8px;font-weight:700">${passPaused()?L('الأيام ما تنحسب وقت الإيقاف','Days are not counted while paused'):passToday()?L('كوب اليوم ينتظرك','Today\'s cup is waiting'):L('استلمت كوب اليوم','Today\'s cup collected')} · ${L(`استلمت ${Object.keys(S.pass.used||{}).length} كوب`,`${Object.keys(S.pass.used||{}).length} cups collected`)}</div></a>`
       :`<a class="hl gold" href="#pass"><div class="hd"><b>${L('اشتراك قهوة اليوم','Coffee of the Day pass')}</b><span>${S.pass?L('جدّد ←','Renew →'):L('اشترك ←','Subscribe →')}</span></div>
         <div class="row"><span class="big">${P.price}</span><span class="sm" style="padding-bottom:4px">${L('ر.س بالشهر — كوب قهوة اليوم كل يوم','SAR a month — one Coffee of the Day daily')}</span></div>${S.pass?`<div class="sm" style="margin-top:8px;font-weight:700">${L('انتهى اشتراكك في '+fdate(S.pass.end),'Your pass ended on '+fdate(S.pass.end))}</div>`:''}</a>`}
-    <h2 class="h2 rule"><span>${L('اطلب وتسوّق','Order & shop')}</span></h2>
+    ${APP.show.menu||APP.show.store?`<h2 class="h2 rule"><span>${L('اطلب وتسوّق','Order & shop')}</span></h2>
     <div class="tiles ph2">
-      <a class="ptile" href="#menu" data-cat="drinks"><img src="img/drink-20.jpg" alt="" loading="lazy"><b>${L('المنيو','Menu')}</b><span>${L('مشروبات، حلى وساندوتشات','Drinks, desserts and sandwiches')}</span></a>
-      <a class="ptile" href="#store"><img src="img/bean-sidamo.jpg" alt="" loading="lazy"><b>${L('المتجر','Store')}</b><span>${L('محاصيل نحمّصها لك','Beans we roast for you')}</span></a>
-    </div>
-    <h2 class="h2 rule"><span>${L('تجارب أوتو','OTTO Experiences')}</span></h2>
+      ${APP.show.menu?`<a class="ptile" href="#menu" data-cat="drinks"><img src="img/drink-20.jpg" alt="" loading="lazy"><b>${L('المنيو','Menu')}</b><span>${L('مشروبات، حلى وساندوتشات','Drinks, desserts and sandwiches')}</span></a>`:''}
+      ${APP.show.store?`<a class="ptile" href="#store"><img src="img/bean-sidamo.jpg" alt="" loading="lazy"><b>${L('المتجر','Store')}</b><span>${L('محاصيل نحمّصها لك','Beans we roast for you')}</span></a>`:''}
+    </div>`:''}
+    ${['courses','events','nights','moment'].some(k=>APP.show[k])?`<h2 class="h2 rule"><span>${L('تجارب أوتو','OTTO Experiences')}</span></h2>
     <div class="tiles sm">
-      <a class="tile green" href="#courses"><i class="motif m1"></i><b>${L('الدورات','Courses')}</b><span>${L('تعلّم القهوة بيدك','Learn coffee hands-on')}</span></a>
-      <a class="tile gold" href="#events"><i class="motif m5"></i><b>${L('الفعاليات','Events')}</b><span>${L('جَمعات ومحاصيل وناس','Gatherings and origins')}</span></a>
-      <a class="tile red" href="#nights"><i class="motif m2"></i><b>${L('ليالي أوتو','OTTO Nights')}</b><span>${L('جاز، عود وسينما','Jazz, oud and cinema')}</span></a>
-      <a class="tile brown" href="#moment"><i class="motif m3"></i><b>${L('أوتو مومنت','OTTO Moment')}</b><span>${L('باقات المناسبات','Occasion packages')}</span></a>
+      ${APP.show.courses?`<a class="tile green" href="#courses"><i class="motif m1"></i><b>${L('الدورات','Courses')}</b><span>${L('تعلّم القهوة بيدك','Learn coffee hands-on')}</span></a>`:''}
+      ${APP.show.events?`<a class="tile gold" href="#events"><i class="motif m5"></i><b>${L('الفعاليات','Events')}</b><span>${L('جَمعات ومحاصيل وناس','Gatherings and origins')}</span></a>`:''}
+      ${APP.show.nights?`<a class="tile red" href="#nights"><i class="motif m2"></i><b>${L('ليالي أوتو','OTTO Nights')}</b><span>${L('جاز، عود وسينما','Jazz, oud and cinema')}</span></a>`:''}
+      ${APP.show.moment?`<a class="tile brown" href="#moment"><i class="motif m3"></i><b>${L('أوتو مومنت','OTTO Moment')}</b><span>${L('باقات المناسبات','Occasion packages')}</span></a>`:''}
+    </div>`:''}
     </div></div>`;
 }
 
@@ -726,7 +751,7 @@ function vCart(){
     <span class="qty"><button data-dec="${n}" aria-label="${L('نقّص','Decrease')}">−</button><span>${l.qty}</span><button data-inc="${n}" aria-label="${L('زوّد','Increase')}">+</button></span></div>`).join('')}</div>
 
   <h2 class="h2">${L('كيف تبي طلبك؟','How would you like it?')}</h2>
-  <div class="seg"><button data-mode="car" aria-pressed="${S.mode==='car'}">${L('استلام من السيارة','Car pickup')}</button><button data-mode="delivery" aria-pressed="${S.mode==='delivery'}">${L('توصيل للبيت','Home delivery')}</button></div>
+  ${!APP.order.car&&!APP.order.delivery?`<p class="note">${L('الطلب من التطبيق متوقف حالياً — نرجع لكم قريب.','Ordering in the app is paused for now.')}</p>`:APP.order.car&&APP.order.delivery?`<div class="seg"><button data-mode="car" aria-pressed="${S.mode==='car'}">${L('استلام من السيارة','Car pickup')}</button><button data-mode="delivery" aria-pressed="${S.mode==='delivery'}">${L('توصيل للبيت','Home delivery')}</button></div>`:`<div class="sm" style="font-weight:800;margin-bottom:6px">${S.mode==='car'?L('استلام من السيارة','Car pickup'):L('توصيل للبيت','Home delivery')}</div>`}
   <div class="card" style="margin-top:10px">
   ${S.mode==='car'?`<div class="sm mute">${L('عطنا وصف سيارتك عشان نعرفك أول ما توصل.','Tell us your car so we spot you when you arrive.')}</div>
     <div class="two"><label class="f">${L('نوع السيارة','Car make / model')}<input data-f="car.model" value="${esc(car.model)}" placeholder="${L('مثال: كامري','e.g. Camry')}"></label>
@@ -743,7 +768,7 @@ function vCart(){
   <h2 class="h2">${L('بياناتك والدفع','Your details and payment')}</h2>
   <div class="card">${S.profile?`<div><b style="font-weight:800">${esc(S.profile.name)}</b> · <span class="num" dir="ltr">${esc(S.profile.phone)}</span></div>`:`<div class="sm mute">${L('عند تأكيد الطلب نطلب منك تسجيل الدخول برقم جوالك.','When you confirm, we will ask you to sign in with your mobile number.')}</div>`}
     <div class="lbl">${L('الدفع','Payment')}</div>
-    <div class="opts"><button class="opt" data-paym="cod" aria-pressed="${S.payM!=='card'}">${L('عند الاستلام','Pay on handover')}</button><button class="opt" data-paym="card" aria-pressed="${S.payM==='card'}">${L('بطاقة / مدى','Card / mada')}</button><button class="opt" disabled>Apple Pay · ${L('قريباً','soon')}</button></div></div>
+    <div class="opts">${APP.order.cod?`<button class="opt" data-paym="cod" aria-pressed="${S.payM!=='card'}">${L('عند الاستلام','Pay on handover')}</button>`:''}${APP.order.card?`<button class="opt" data-paym="card" aria-pressed="${S.payM==='card'}">${L('بطاقة / مدى','Card / mada')}</button>`:''}<button class="opt" disabled>Apple Pay · ${L('قريباً','soon')}</button></div></div>
 
   ${t.canFree||t.canPts?`<h2 class="h2">${L('مكافآتك','Your rewards')}</h2><div class="card" style="padding:6px 16px">
     ${t.canFree?`<label class="sw"><input type="checkbox" data-tog="useFree" ${S.useFree?'checked':''}><span><b style="font-weight:800">${L('استخدم مشروبي المجاني','Use my free drink')}</b><br><span class="sm mute">${L(`عندك ${S.freeDrinks} — ينخصم أغلى مشروب في السلة`,`${S.freeDrinks} available — takes off the priciest drink`)}</span></span></label>`:''}
@@ -846,7 +871,7 @@ function vMoment(){
     ${PKG.map((k,n)=>`<button class="pk" data-mo="pkg:${n}" aria-pressed="${String(m.pkg)===String(n)}"><span class="t"><b>${L(k.ar,k.en)}</b><span class="price">${sar(k.price)}</span></span>
       <span class="sm mute">${L(`لين ${k.g} شخص`,`Up to ${k.g} guests`)}</span><ul>${L(k.i_ar,k.i_en).map(i=>`<li>${esc(i)}</li>`).join('')}</ul></button>`).join('')}
     <h2 class="h2">${L('وين ومتى؟','Where and when?')}</h2>
-    <div class="seg"><button data-mo="where:otto" aria-pressed="${(m.where||'otto')==='otto'}">${L('في أوتو','At OTTO')}</button><button data-mo="where:home" aria-pressed="${m.where==='home'}">${L('في موقعي','At my place')}</button></div>
+    <div class="seg"><button data-mo="where:otto" aria-pressed="${(m.where||'otto')==='otto'}">${L('في أوتو','At OTTO')}</button>${APP.moment.home?`<button data-mo="where:home" aria-pressed="${m.where==='home'}">${L('في موقعي','At my place')}</button>`:''}</div>
     <div class="card" style="margin-top:10px"><div class="two"><label class="f" style="margin-top:0">${L('التاريخ','Date')}<input type="date" min="${tm}" data-f="mo.date" value="${esc(m.date)}"></label>
       <label class="f" style="margin-top:0">${L('الوقت','Time')}<input type="time" data-f="mo.time" value="${esc(m.time||'17:00')}"></label></div>
       <label class="f">${L('عدد الضيوف','Number of guests')}<input type="number" inputmode="numeric" min="1" max="60" data-f="mo.guests" value="${esc(m.guests)}"></label>
@@ -873,8 +898,8 @@ function vAccount(){
     <div class="facts"><div><span>${L('رقم العضوية','Member number')}</span><span class="num">${esc(p.id||'')}</span></div>
       <div><span>${L('رقم الجوال','Mobile')}</span><span class="sm mute">${L('يتغيّر بالتواصل مع أوتو','Contact OTTO to change it')}</span></div></div></div>
   <div class="card" style="margin-top:14px;padding-block:4px">
-    <a class="rowl" href="#loyalty"><span><b style="font-weight:800">${L('بطاقة الولاء','Loyalty card')}</b><br><span class="sm mute">${L(`${S.stamps}/${CONFIG.stampsGoal} أختام · ${S.points} نقطة${S.freeDrinks?` · ${S.freeDrinks} مشروب مجاني`:''}`,`${S.stamps}/${CONFIG.stampsGoal} stamps · ${S.points} points${S.freeDrinks?` · ${S.freeDrinks} free`:''}`)}</span></span><span class="sp"></span>${chev}</a>
-    <a class="rowl" href="#pass"><span><b style="font-weight:800">${L('اشتراك قهوة اليوم','Daily Pass')}</b><br><span class="sm mute">${passAlive()?(passPaused()?L('موقف مؤقتاً','Paused'):L(`ساري · باقي ${passLeft()} يوم`,`Active · ${passLeft()} days left`)):L('غير مشترك','Not subscribed')}</span></span><span class="sp"></span>${chev}</a>
+    ${APP.show.loyalty?`<a class="rowl" href="#loyalty"><span><b style="font-weight:800">${L('بطاقة الولاء','Loyalty card')}</b><br><span class="sm mute">${L(`${S.stamps}/${CONFIG.stampsGoal} أختام · ${S.points} نقطة${S.freeDrinks?` · ${S.freeDrinks} مشروب مجاني`:''}`,`${S.stamps}/${CONFIG.stampsGoal} stamps · ${S.points} points${S.freeDrinks?` · ${S.freeDrinks} free`:''}`)}</span></span><span class="sp"></span>${chev}</a>`:''}
+    ${APP.show.pass?`<a class="rowl" href="#pass"><span><b style="font-weight:800">${L('اشتراك قهوة اليوم','Daily Pass')}</b><br><span class="sm mute">${passAlive()?(passPaused()?L('موقف مؤقتاً','Paused'):L(`ساري · باقي ${passLeft()} يوم`,`Active · ${passLeft()} days left`)):L('غير مشترك','Not subscribed')}</span></span><span class="sp"></span>${chev}</a>`:''}
   </div>
   <h2 class="h2"><span>${L('طلباتي','My orders')}</span><span class="num mute" style="font-size:14px">${S.orders.length}</span></h2>
   ${S.orders.length?`<div class="card" style="padding-block:4px">${S.orders.map(o=>`<button class="rowl" data-oid="${esc(o.id)}"><span style="min-width:0"><bdi><b class="num">${esc(o.no)}</b></bdi><br><span class="sm mute"><bdi>${dshort(o.ts)}</bdi> · ${o.mode==='car'?L('استلام من السيارة','Car pickup'):L('توصيل','Delivery')}</span><br><span class="sm mute">${esc((o.lines||[]).map(l=>`${l.qty}× ${L(l.ar,l.en)}`).join(L('، ',', ')))}</span></span><span class="sp"></span><span style="text-align:end;flex:none"><span class="price">${sar(o.total)}</span><br><span class="sm mute">${OS(o)}</span></span>${chev}</button>`).join('')}</div>`
@@ -1022,13 +1047,15 @@ function admChip(){
   return `<span class="st ${m[0]}">${m[1]}</span>`;
 }
 // Each section needs a permission; the super admin sees everything and decides what the others see.
-const ATABS_ALL=[['dash','لوحة المؤشرات','dashboard'],['orders','الطلبات','orders'],['bookings','الحجوزات','bookings'],['scan','مسح الأكواد','scan'],['banner','البنر التسويقي','content'],['exp','الدورات والفعاليات والليالي','content'],['moment','أوتو مومنت','content'],['menu','المنيو والأسعار','prices'],['main','الاشتراك والولاء والتوصيل','prices'],['team','الفريق والصلاحيات','super'],['sec','الحساب','']];
-const AGROUPS=[['التشغيل',['dash','orders','bookings','scan']],['المحتوى',['banner','exp','moment']],['الأسعار والبرامج',['menu','main']],['الإدارة',['team','sec']]];
+const ATABS_ALL=[['dash','لوحة المؤشرات','dashboard'],['orders','الطلبات','orders'],['bookings','الحجوزات','bookings'],['scan','مسح الأكواد','scan'],['banner','البنر التسويقي','content'],['exp','الدورات والفعاليات والليالي','content'],['moment','أوتو مومنت','content'],['app','الأقسام والخدمات','content'],['theme','الثيم والمواسم','content'],['menu','المنيو والأسعار','prices'],['main','الاشتراك والولاء والتوصيل','prices'],['team','الفريق والصلاحيات','super'],['sec','الحساب','']];
+const AGROUPS=[['التشغيل',['dash','orders','bookings','scan']],['المحتوى',['banner','exp','moment']],['شكل التطبيق',['app','theme']],['الأسعار والبرامج',['menu','main']],['الإدارة',['team','sec']]];
 const ai=d=>`<svg viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`;
 const AICON={dash:ai('<path d="M4 13h6V4H4zM14 20h6v-9h-6zM4 20h6v-4H4zM14 8h6V4h-6z"/>'),orders:ai('<path d="M6 8h12l1 12H5zM9 8V6a3 3 0 0 1 6 0v2"/>'),bookings:ai('<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M8 3v4M16 3v4"/>'),
   scan:ai('<path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3M4 12h16"/>'),banner:ai('<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 15l5-4 4 3 3-2 6 5"/>'),exp:ai('<path d="M12 3l2.600 5.600 6 .700-4.500 4.100 1.300 6L12 16.400 6.600 19.400l1.300-6L3.400 9.300l6-.700z"/>'),
   moment:ai('<path d="M4 11h16v9H4zM3 7h18v4H3zM12 7v13M12 7c-2.500 0-5-.500-5-2.200S10.500 4 12 7zm0 0c2.500 0 5-.500 5-2.200S13.500 4 12 7z"/>'),menu2:'',menu:ai('<path d="M4 6h16M4 12h16M4 18h16"/>'),main:ai('<circle cx="12" cy="12" r="8.500"/><path d="M12 7.500v9M14.500 9.500c-.500-.900-1.400-1.300-2.500-1.300-1.500 0-2.500.800-2.500 1.900 0 2.600 5 1.200 5 3.800 0 1.100-1 1.900-2.500 1.900-1.200 0-2.100-.500-2.600-1.400"/>'),
   team:ai('<circle cx="9" cy="8.500" r="3.300"/><path d="M2.500 19.500c.800-3.400 3.300-5 6.500-5s5.700 1.600 6.500 5M16 5.500a3.200 3.200 0 0 1 0 6.200M18 14.800c1.900.600 3.100 2.100 3.600 4.700"/>'),sec:ai('<circle cx="12" cy="8.500" r="3.800"/><path d="M4.500 20c1-4 4-5.500 7.500-5.500s6.500 1.500 7.500 5.500"/>'),out:ai('<path d="M14 4h4a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1h-4M10 8l-4 4 4 4M6 12h9"/>')};
+AICON.app=ai('<rect x="4" y="4" width="7" height="7" rx="1.500"/><rect x="13" y="4" width="7" height="7" rx="1.500"/><rect x="4" y="13" width="7" height="7" rx="1.500"/><path d="M14 16.500h6M17 13.500v6"/>');
+AICON.theme=ai('<path d="M12 3a9 9 0 1 0 0 18c1.400 0 2-.900 2-1.800 0-1.700-1.500-1.700-1.500-3.200 0-1 .800-1.700 1.900-1.700H17a4 4 0 0 0 4-4c0-4-4-7.300-9-7.300z"/><circle cx="7.500" cy="11" r="1"/><circle cx="10" cy="7.500" r="1"/><circle cx="14.500" cy="7.500" r="1"/>');
 AICON.menu2=ai('<path d="M6 3v8a2 2 0 0 0 4 0V3M8 11v10M17 3c-1.700 1-2.500 3-2.500 5.500V13H17zm0 10v8"/>');
 const PERML={dashboard:'لوحة المؤشرات',orders:'الطلبات',bookings:'الحجوزات',scan:'مسح الأكواد',content:'المحتوى: البنر والفعاليات ومومنت',prices:'المنيو والأسعار والاشتراك'};
 const admCan=p=>!p||A.me.super||(p!=='super'&&A.me.perms.includes(p));
@@ -1082,6 +1109,54 @@ function adSec(){
     <p class="adi" style="margin:4px 0 0">كل إداري له بريده وكلمة مروره. الصلاحية تُعطى فقط للبريد المضاف في قائمة الإداريين على الخادم (OTTO_ADMIN_EMAILS) وبعد تأكيد البريد. إضافة إداري أو حذفه يتم من إعدادات المشروع، مو من هنا.</p></div>`;
 }
 
+
+// ----- sections and services on/off -----
+function adApp(){
+  const d=A.d.app, on=(g,k)=>!(d[g]&&d[g][k]===false);
+  const row=(g,k,t,sub)=>`<label class="swr"><span><b>${t}</b><small>${sub}</small></span><input class="sw" type="checkbox" data-a="app.${g}.${k}" data-re="1" ${on(g,k)?'checked':''}></label>`;
+  const noMode=!on('order','car')&&!on('order','delivery'), noPay=!on('order','cod')&&!on('order','card');
+  return `<p class="adi">اللي تطفّيه هنا يختفي من تطبيق العميل مباشرة بعد الحفظ، والخادم يرفض أي طلب عليه. بيانات العملاء وحجوزاتهم السابقة ما تتأثر.</p>
+    <div class="dg" style="grid-template-columns:repeat(auto-fit,minmax(300px,1fr))"><div>
+      <div class="adc"><div class="adr"><b>أقسام التطبيق</b></div>
+        ${row('show','menu','المنيو','الطلب من المشروبات والحلى والساندوتشات')}${row('show','store','المتجر','بيع المحاصيل والمنتجات')}
+        ${row('show','loyalty','بطاقة الولاء','الأختام والنقاط')}${row('show','pass','اشتراك قهوة اليوم','الاشتراك الشهري — المشتركين الحاليين يبقى اشتراكهم محفوظ')}</div>
+      <div class="adc"><div class="adr"><b>تجارب أوتو</b></div>
+        ${row('show','courses','الدورات','')}${row('show','events','الفعاليات','')}${row('show','nights','ليالي أوتو','')}${row('show','moment','أوتو مومنت','باقات المناسبات')}
+        ${row('moment','home','مومنت في موقع العميل','خيار "في موقعي" داخل طلب أوتو مومنت')}</div></div>
+    <div><div class="adc"><div class="adr"><b>طرق استلام الطلب</b></div>
+        ${row('order','car','استلام من السيارة','العميل يطلب ويستلم من سيارته عند الفرع')}${row('order','delivery','توصيل للبيت','طفّه إذا التوصيل غير متاح حالياً')}
+        ${noMode?`<p class="err">الطريقتين مطفّية: العميل ما يقدر يطلب من التطبيق.</p>`:''}</div>
+      <div class="adc"><div class="adr"><b>طرق الدفع</b></div>
+        ${row('order','cod','الدفع عند الاستلام','')}${row('order','card','بطاقة / مدى','الدفع الإلكتروني عن طريق ميسر')}
+        ${noPay?`<p class="err">ما فيه طريقة دفع مفعّلة: العميل ما يقدر يكمّل الطلب.</p>`:''}</div></div></div>`;
+}
+// ----- themes and seasons -----
+const THMOT=['سعودي','إثيوبي','كولومبي','يمني','برازيلي','سلفادوري'];
+function adTheme(){
+  const d=A.d.theme, T=DF.THEMES, live=LG.themeNow(eff('theme'),Date.now()), liveName=live?((T.find(t=>t.id===live.id)||{}).ar||'مخصص'):'أوتو الأساسي';
+  const sw=t=>`<span class="sws"><i style="background:${esc(t.deep)}"></i><i style="background:${esc(t.primary)}"></i><i style="background:${esc(t.accent)}"></i><i style="background:${esc(t.hi)}"></i></span>`;
+  const cl=(k,lb)=>`<label><input type="color" data-a="theme.${k}" data-re="1" value="${esc(/^#[0-9a-fA-F]{6}$/.test(d[k]||'')?d[k]:'#294222')}">${lb}</label>`;
+  const out=d.id!=='otto'&&((d.from&&today()<d.from)||(d.to&&today()>d.to));
+  return `<p class="adi">اختر ثيم الموسم، عدّل ألوانه وجملة التهنئة لو حبيت، وحدد تاريخ بدايته ونهايته. خارج التاريخ يرجع التطبيق لشكل أوتو الأساسي تلقائياً. الثيم يغيّر ألوان تطبيق العميل فقط — لوحة الإدارة تبقى كما هي.</p>
+    <div class="adc" style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><b>الثيم الشغّال الحين في التطبيق:</b><span class="st on">${esc(liveName)}</span>${A.dirty.theme?'<span class="sm mute">عندك تغييرات ما انحفظت</span>':''}</div>
+    <h2 class="h2">الثيمات الجاهزة</h2>
+    <div class="thg">${T.map(t=>`<button class="thc" data-th="${t.id}" aria-pressed="${d.id===t.id}">${sw(t)}<b>${t.ar}</b><small>${t.en}</small></button>`).join('')}
+      <button class="thc" data-th="custom" aria-pressed="${d.id==='custom'}">${sw(d.id==='custom'?d:{deep:'#3a3a3a',primary:'#6a6a6a',accent:'#b9b9b9',hi:'#8a8a8a'})}<b>مخصص</b><small>ألوانك أنت</small></button></div>
+    <div class="dg"><div>
+      <div class="adc"><div class="adr"><b>الألوان</b></div><div class="clr">${cl('primary','اللون الأساسي')}${cl('accent','لون التمييز')}${cl('hi','لون التنبيه')}${cl('deep','خلفية الهيدر والبنر')}</div>
+        <label class="f" style="margin-top:14px"><span>زخرفة شريط التهنئة</span><select data-a="theme.motif" data-num="1" data-re="1">${THMOT.map((n,i)=>`<option value="${i}" ${(+d.motif||0)===i?'selected':''}>${n}</option>`).join('')}</select></label></div>
+      <div class="adc"><div class="adr"><b>جملة التهنئة</b></div><p class="adi" style="margin-bottom:8px">تطلع شريط في الصفحة الرئيسية تحت البنر. اتركها فاضية إذا ما تبيها.</p>
+        ${fi('بالعربي','theme.greet_ar')}${fi('English','theme.greet_en',{ltr:1})}</div>
+      <div class="adc"><div class="adr"><b>مدة الثيم</b></div><p class="adi" style="margin-bottom:8px">اترك التاريخين فاضيين عشان يبقى الثيم شغّال لين تغيّره.</p>
+        <div class="two"><label class="f"><span>من تاريخ</span><input type="date" data-a="theme.from" data-re="1" value="${esc(d.from||'')}"></label><label class="f"><span>إلى تاريخ</span><input type="date" data-a="theme.to" data-re="1" value="${esc(d.to||'')}"></label></div>
+        ${d.from&&d.to&&d.to<d.from?`<p class="err">تاريخ النهاية قبل البداية.</p>`:out?`<p class="note">اليوم خارج مدة الثيم — التطبيق يظهر بشكل أوتو الأساسي لين يجي التاريخ.</p>`:''}</div></div>
+    <div><div class="adr"><b>معاينة</b></div>
+      <div class="pvw"><div class="ph" style="background:${esc(d.deep)}"><svg class="lg" role="img" aria-label="otto"><use href="#logo"/></svg><small style="color:${esc(d.accent)}">OTTO</small><b class="thpv">${esc(d.greet_ar||'أهلاً في أوتو')}</b></div>
+        <div class="pb2">${d.greet_ar?`<div class="pg" style="background:${esc(d.primary)}"><i class="motif m${(+d.motif||0)%6}" style="color:${esc(d.accent)}"></i><span class="thpv">${esc(d.greet_ar)}</span></div>`:''}
+          <div class="pc" style="background:${esc(d.primary)}">بطاقة الولاء <span class="pvk" style="background:${esc(d.hi)}">جديد</span></div>
+          <div class="pc" style="background:${esc(d.accent)};color:#1c2e18">اشتراك قهوة اليوم</div>
+          <span class="pbt" style="background:${esc(d.primary)}">أضف للسلة</span></div></div></div></div>`;
+}
 // ----- dashboard -----
 async function dashLoad(){ if(A.dashBusy) return; A.dashBusy=true; admRR();
   try{ A.dash=await API.adminDashboard(); A.err=''; }catch(e){ A.err=errMsg(e); }
@@ -1203,7 +1278,7 @@ function adBookings(){
 function vAdmin(){
   if(A.auth!=='in') return vLogin();
   SECS.forEach(s=>{ if(!A.dirty[s]||!A.d[s]) A.d[s]=clone(eff(s)); });
-  const body={dash:adDash,scan:adScan,team:adTeam,orders:adOrders,bookings:adBookings,sec:adSec,banner:adBanner,exp:adExp,moment:adMoment,menu:adMenu,main:adMain}[A.sec]();
+  const body={app:adApp,theme:adTheme,dash:adDash,scan:adScan,team:adTeam,orders:adOrders,bookings:adBookings,sec:adSec,banner:adBanner,exp:adExp,moment:adMoment,menu:adMenu,main:adMain}[A.sec]();
   const blocked=A.busy||dbState==='wait'||dbState==='slow'||canEdit===false;
   const newO=A.orders.filter(o=>o.status===0&&(o.pay||{}).status!=='pending').length, reqB=A.bookings.filter(b=>b.status==='requested').length, tabs=atabs();
   const cnt={orders:newO,bookings:reqB};
@@ -1258,6 +1333,7 @@ const ERR={
   sms_not_enabled:['الرسائل النصية لسا ما تفعّلت لهذي الدولة — كلّم المسؤول','Text messages are not enabled for this country yet'], captcha_failed:['ما قدرنا نتحقق من المتصفح — حدّث الصفحة وجرّب','Browser check failed — refresh and try again'],
   bad_code:['الرمز غير صحيح','That code is not right'], scan_bad_code:['الكود غير معروف — امسح كود أوتو أو اكتب رقم الحجز','Unknown code — scan an OTTO code or type the booking number'], scan_not_found:['ما لقينا حجز أو مشترك بهذا الكود','No booking or subscriber matches that code'], scan_cancelled:['الحجز ملغي','That booking is cancelled'], scan_unpaid:['الحجز ما اندفع','That booking is not paid'],
   scan_not_confirmed:['الحجز ينتظر تأكيد الفريق','That booking is not confirmed yet'], scan_already:['انمسح قبل','Already scanned'], scan_no_pass:['ما عنده اشتراك شغّال','No active pass'], scan_paused:['الاشتراك موقف مؤقتاً','The pass is paused'],
+  mode_unavailable:['طريقة الاستلام هذي غير متاحة حالياً','That order type is not available right now'], pay_unavailable:['طريقة الدفع هذي غير متاحة حالياً','That payment method is not available right now'], section_unavailable:['هذي الخدمة غير متاحة حالياً','This service is not available right now'],
   no_permission:['ما عندك صلاحية لهذا الإجراء','You do not have permission for this'], super_only:['للمشرف العام فقط','Super admin only'], bad_email:['البريد غير صحيح','That email is not valid'], is_super:['هذا البريد مشرف عام','That address is a super admin'],
   bad_credentials:['البريد أو كلمة المرور غير صحيحة','Wrong email or password'], admin_only:['للإداريين فقط','Admins only'],
 };
@@ -1495,6 +1571,7 @@ document.addEventListener('click',e=>{
       return }
     if(b=el('[data-as]')){ A.nav=false; admEnter(b.dataset.as); render(); window.scrollTo(0,0); return }
     if(b=el('[data-of]')){ A.of=b.dataset.of; render(); return }
+    if(b=el('[data-th]')){ const id=b.dataset.th, t=DF.THEMES.find(x=>x.id===id), cur=A.d.theme; A.d.theme=t?{...clone(t),from:cur.from||'',to:cur.to||''}:{...cur,id:'custom'}; A.dirty.theme=true; render(); return }
     if(b=el('[data-asub]')){ A.sub=b.dataset.asub; render(); return }
     if(b=el('[data-act]')){ const a=b.dataset.act, pth=b.dataset.p, i=+b.dataset.i; let list=pth?getDeep(A.d,pth):null; const sec=pth?pth.split('.')[0]:A.sec;
       if(a==='adsave'){ admSave(); return } if(a==='adask'){ A.confirm=true; render(); return } if(a==='adkeep'){ A.confirm=false; render(); return } if(a==='adreset'){ admReset(); return }
@@ -1567,6 +1644,7 @@ document.addEventListener('input',e=>{ const t=e.target;
   if(t.dataset.a||t.dataset.al){ const pth=t.dataset.a||t.dataset.al, sec=pth.split('.')[0];
     const v=t.dataset.al?t.value.split('\n').map(s=>s.trim()).filter(Boolean):t.type==='checkbox'?t.checked:(t.type==='number'||t.dataset.num)?(t.value===''?'':+t.value):t.value;
     setDeep(A.d,pth,v); A.dirty[sec]=true; const dd=$('#addirty'); if(dd) dd.textContent='عندك تغييرات ما انحفظت';
+    if(pth==='theme.greet_ar') document.querySelectorAll('.thpv').forEach(n=>{ n.textContent=v||'أهلاً في أوتو'; });
     const m=pth.match(/^banner\.slides\.(\d+)\./); if(m){ const pv=$('#pv-'+m[1]); if(pv) pv.innerHTML=slideHTML(A.d.banner.slides[+m[1]],false,'ar'); }
     return; }
   if(t.id==='q'){ ui.q=t.value.trim(); const q=ui.q.toLowerCase(); const list=ITEMS.filter(i=>!HID.has(i.id)&&(ui.cat==='winter'?i.winter:i.cat===ui.cat)&&(ui.cat!=='drinks'||ui.temp==='all'||i.temp===ui.temp)&&(!q||(i.en+' '+i.ar).toLowerCase().includes(q))); $('#grid').innerHTML=list.map(pcard).join('')||`<p class="mute" style="grid-column:1/-1;text-align:center;padding:30px 0">${L('ما لقينا شيء بهذا الاسم.','Nothing matches that search.')}</p>`; return; }

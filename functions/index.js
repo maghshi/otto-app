@@ -55,6 +55,7 @@ async function loadCfg(tx, now, secs) {
     menu: raw.menu || DEFAULT_MENU,
     exp: raw.exp || defaultExp(now),
     moment: raw.moment || DEFAULT_MOMENT,
+    app: L.appCfg(raw.app),
   };
 }
 const userRef = (uid) => db.doc('users/' + uid);
@@ -89,7 +90,9 @@ export const placeOrder = onCall(async (req) => {
   if (mode === 'delivery' && (!addr.district || !addr.street)) throw bad('address_required');
   const ref = db.collection('orders').doc();
   const out = await db.runTransaction(async (tx) => {
-    const cfg = await loadCfg(tx, now, ['main', 'menu']);
+    const cfg = await loadCfg(tx, now, ['main', 'menu', 'app']);
+    const off = L.orderBlocked(cfg.app, { mode, pay, cart: d.cart, catalog });
+    if (off) throw bad(off);
     const user = await getUser(tx, uid);
     const q = L.quote({ cart: d.cart, catalog, main: cfg.main, menu: cfg.menu, user, mode, useFree: !!d.useFree, usePts: !!d.usePts, now });
     if (!q.ok) throw bad(q.error, { id: q.id || null });
@@ -126,7 +129,8 @@ export const startPass = onCall(async (req) => {
   const uid = need(req), now = Date.now();
   const ref = db.collection('passOrders').doc();
   return db.runTransaction(async (tx) => {
-    const cfg = await loadCfg(tx, now, ['main']);
+    const cfg = await loadCfg(tx, now, ['main', 'app']);
+    if (!cfg.app.show.pass) throw bad('section_unavailable');
     const user = await getUser(tx, uid);
     if (L.passState(user.pass, now).alive) throw bad('pass_already_active');
     tx.set(ref, { uid, price: cfg.main.pass.price, days: cfg.main.pass.days, status: 'pending', createdMs: now });
@@ -155,11 +159,12 @@ export const bookExperience = onCall(async (req) => {
   const refId = str(d.ref, 40), date = str(d.date, 10);
   const bref = db.collection('bookings').doc(), sref = db.doc('seats/' + L.seatKey(refId, date));
   return db.runTransaction(async (tx) => {
-    const cfg = await loadCfg(tx, now, ['exp']);
+    const cfg = await loadCfg(tx, now, ['exp', 'app']);
     const user = await getUser(tx, uid);
     const ss = await tx.get(sref), booked = ss.exists ? ss.data().booked || 0 : 0;
     const q = L.bookingQuote({ exp: cfg.exp, ref: refId, date, seats: d.seats, booked, now });
     if (!q.ok) throw bad(q.error, { left: q.left == null ? null : q.left });
+    if (!cfg.app.show[q.type]) throw bad('section_unavailable');
     const paid = q.total > 0;
     tx.set(sref, { ref: refId, date, booked: booked + q.seats }, { merge: true });
     tx.set(bref, {
@@ -172,7 +177,8 @@ export const bookExperience = onCall(async (req) => {
 });
 export const requestMoment = onCall(async (req) => {
   const uid = need(req), d = req.data || {}, now = Date.now();
-  const cfg = await loadCfg(null, now, ['moment']);
+  const cfg = await loadCfg(null, now, ['moment', 'app']);
+  if (!cfg.app.show.moment || (d.where === 'home' && !cfg.app.moment.home)) throw bad('section_unavailable');
   const occ = (cfg.moment.occ || []).find((o) => o[0] === d.occ), pkg = (cfg.moment.pkgs || [])[Math.floor(+d.pkg)];
   const date = str(d.date, 10), where = d.where === 'home' ? 'home' : 'otto';
   if (!occ) throw bad('occasion_required');
