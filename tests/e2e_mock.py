@@ -133,6 +133,14 @@ async def main():
         ok('admin sign-in ended the customer session', await pg.evaluate('S.profile')==None)
         srv=await pg.evaluate("(()=>{const d=JSON.parse(localStorage.getItem('otto-mock-server-v1'));return [d.orders[0].status,d.bookings.map(b=>b.status)]})()")
         ok('admin status changes stored', srv==[1,['confirmed','confirmed','cancelled']], srv)
+        # --- screenshots of the admin for a visual check (dark system theme on purpose: the panel keeps its own light theme) ---
+        await ad.emulate_media(color_scheme='dark')
+        for sec in ['dash','orders','bookings','exp','team']:
+            await ad.click(f'[data-as="{sec}"]'); await ad.wait_for_timeout(700); await ad.screenshot(path=f'/tmp/shots/d_{sec}.png')
+        await ad.set_viewport_size({'width':390,'height':844}); await ad.click('.mn[data-act="admnav"]'); await ad.wait_for_timeout(400); await ad.screenshot(path='/tmp/shots/m_nav.png')
+        await ad.click('[data-as="orders"]'); await ad.wait_for_timeout(500); await ad.screenshot(path='/tmp/shots/m_orders.png')
+        await ad.click('.mn[data-act="admnav"]'); await ad.click('[data-as="dash"]'); await ad.wait_for_timeout(700); await ad.screenshot(path='/tmp/shots/m_dash.png',full_page=True)
+        ok('admin has no sideways scroll on a phone', await ad.evaluate("document.documentElement.scrollWidth-document.documentElement.clientWidth")==0)
         print('console errors:', errs)
         if errs: fails.append('console errors')
         await b.close(); print('RESULT', 'ALL PASS' if not fails else 'FAILED: '+', '.join(fails)); sys.exit(1 if fails else 0)
