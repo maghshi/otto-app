@@ -25,6 +25,8 @@ const cfg = (now) => ({ main: L.mainCfg(D.config.main, DEFAULT_MAIN), menu: D.co
 const me = () => { if (!D.session || D.session.admin) throw err('sign_in_required'); return D.session.uid; };
 const user = (uid) => { const u = D.users[uid]; if (!u) throw err('profile_missing'); return u; };
 let pendingPhone = null;
+const PERMS = ['dashboard', 'orders', 'bookings', 'scan', 'content', 'prices'];
+const adminOnly = () => { if (!(D.session && D.session.admin)) throw err('admin_only'); };
 
 export const api = {
   mode: 'mock',
@@ -33,7 +35,7 @@ export const api = {
   adminHint: { email: 'admin@otto.test', password: 'otto-admin' },
   pay: { mock: true },
 
-  onAuth(cb) { return watch(() => cb(D.session ? { uid: D.session.uid, phone: D.session.phone || '', email: D.session.email || '', admin: !!D.session.admin } : null)); },
+  onAuth(cb) { return watch(() => cb(D.session ? { uid: D.session.uid, phone: D.session.phone || '', email: D.session.email || '', admin: !!D.session.admin, super: !!D.session.admin, perms: D.session.admin ? PERMS : [] } : null)); },
   async sendOtp(phone) { if (!L.validPhoneSA(phone)) throw err('bad_phone'); pendingPhone = L.e164SA(phone); return later(true); },
   async confirmOtp(code) {
     if (!pendingPhone) throw err('otp_expired');
@@ -128,7 +130,7 @@ export const api = {
     D.session = { uid: 'admin', email: 'admin@otto.test', admin: true }; emit(); return later(true);
   },
   async adminSendVerify() { return true; },
-  async adminSync() { return { admin: !!(D.session && D.session.admin), reason: D.session && D.session.admin ? '' : 'not_listed' }; },
+  async adminSync() { const a = !!(D.session && D.session.admin); return { admin: a, super: a, perms: a ? PERMS : [], email: a ? D.session.email : '', reason: a ? '' : 'not_listed' }; },
   async saveConfig(sec, data) { if (!(D.session && D.session.admin)) throw err('admin_only'); D.config[sec] = clone(data); emit(); return later(true); },
   async resetConfig(sec) { if (!(D.session && D.session.admin)) throw err('admin_only'); delete D.config[sec]; emit(); return later(true); },
   async uploadImage(blob) {
@@ -146,5 +148,52 @@ export const api = {
       if (status === 'cancelled' && b.status !== 'cancelled' && b.ref && b.seats) { const k = L.seatKey(b.ref, b.date); D.seats[k] = Math.max(0, (D.seats[k] || 0) - b.seats); }
       b.status = status; }
     emit(); return later({ ok: true });
+  },
+  async adminInvite() { return later(true); },
+  async adminTeam(action, d) {
+    adminOnly(); D.team = D.team || {}; d = d || {};
+    if (action === 'list') return later({ supers: ['admin@otto.test'], perms: PERMS, team: Object.values(D.team).sort((a, b) => a.email.localeCompare(b.email)) });
+    const email = String(d.email || '').trim().toLowerCase();
+    if (!/^[^\s@/]+@[^\s@/]+\.[^\s@/]+$/.test(email)) throw err('bad_email');
+    if (email === 'admin@otto.test') throw err('is_super');
+    if (action === 'save') { const created = !D.team[email]; D.team[email] = { email, name: String(d.name || '').slice(0, 60), perms: PERMS.filter((x) => (d.perms || []).includes(x)), updatedMs: Date.now() }; persist(); return later({ ok: true, created }); }
+    if (action === 'remove') { delete D.team[email]; persist(); return later({ ok: true }); }
+    throw err('bad_action');
+  },
+  async adminScan(code, commit) {
+    adminOnly(); code = String(code || '').trim(); const now = Date.now(), today = L.dayKey(now); let b = null, uid = null, m;
+    if ((m = /^OTTO:B:(.+)$/.exec(code))) b = D.bookings.find((x) => x.id === m[1]);
+    else if ((m = /^OTTO:P:(.+)$/.exec(code))) uid = D.users[m[1]] ? m[1] : null;
+    else if ((m = /^(?:OTTO|OTTO-PASS):(OTTO-\d{6})$/i.exec(code)) || (m = /^(OTTO-\d{6})$/i.exec(code))) uid = Object.keys(D.users).find((k) => D.users[k].memberId === m[1].toUpperCase()) || null;
+    else if (/^(BK|MO)-\d{4}$/i.test(code)) b = D.bookings.find((x) => x.no === code.toUpperCase() && x.status !== 'cancelled') || D.bookings.find((x) => x.no === code.toUpperCase());
+    else if (L.validPhoneSA(code)) uid = Object.keys(D.users).find((k) => D.users[k].phone === L.e164SA(code)) || null;
+    else throw err('scan_bad_code');
+    if (!b && !uid) throw err('scan_not_found');
+    if (b) {
+      const why = b.status === 'cancelled' ? 'cancelled' : b.status === 'pending' ? 'unpaid' : b.status === 'requested' ? 'not_confirmed' : b.attendedMs ? 'already' : '';
+      if (commit) { if (why) throw err('scan_' + why); b.attendedMs = now; b.attendedBy = D.session.email; emit(); }
+      return later({ type: 'booking', id: b.id, no: b.no, ar: b.ar, kind: b.kind, date: b.date, time: b.time || '', seats: b.seats || 0, total: b.total || 0, name: (b.customer || {}).name || '', phone: (b.customer || {}).phone || '',
+        status: b.status, attendedMs: b.attendedMs || null, isToday: b.date === today, can: !commit && !why, why: commit ? '' : why, done: !!commit });
+    }
+    const u = D.users[uid], st = L.passState(u.pass, now), can = L.passCupAvailable(u.pass, now);
+    const why = !st.has || !st.alive ? 'no_pass' : st.paused ? 'paused' : !can ? 'already' : '';
+    if (commit) { if (why) throw err('scan_' + why); const it = catalog.get(L.COTD[1]); u.pass = { ...u.pass, used: { ...(u.pass.used || {}), [today]: (it && +L.unitPrice(it, 0, cfg(now).menu)) || 1 } }; D.cups = D.cups || []; D.cups.push({ uid, day: today }); emit(); }
+    return later({ type: 'pass', uid, name: u.name || '', phone: u.phone || '', memberId: u.memberId || '', left: st.left, endMs: st.has ? u.pass.end : null,
+      cups: Object.keys((u.pass && u.pass.used) || {}).length, can: !commit && !why, why: commit ? '' : why, done: !!commit });
+  },
+  async adminDashboard() {
+    adminOnly(); const now = Date.now(), today = L.dayKey(now), days = Array.from({ length: 7 }, (_, i) => L.dayKey(now - (6 - i) * L.DAY));
+    const week = Object.fromEntries(days.map((k) => [k, { day: k, orders: 0, revenue: 0 }])), top = new Map(); let live = 0, cupsApp = 0, car = 0, delivery = 0;
+    D.orders.forEach((o) => { const k = L.dayKey(o.createdMs), ps = (o.pay || {}).status;
+      if (typeof o.status === 'number' && o.status < 3 && ps !== 'pending') live += 1;
+      if (o.status === 'cancelled' || ps === 'pending' || ps === 'expired' || !week[k]) return;
+      week[k].orders += 1; week[k].revenue += +o.total || 0; if (k === today) { if (o.pass) cupsApp += 1; if (o.mode === 'car') car += 1; else delivery += 1; }
+      (o.lines || []).forEach((l) => top.set(l.ar, (top.get(l.ar) || 0) + (+l.qty || 0))); });
+    let upCount = 0, upSeats = 0, todayBk = 0, todayAtt = 0;
+    D.bookings.forEach((b) => { if (b.status === 'cancelled' || b.status === 'pending' || !(b.date >= today)) return; upCount += 1; upSeats += +b.seats || 0; if (b.date === today) { todayBk += 1; if (b.attendedMs) todayAtt += 1; } });
+    const t = week[today], us = Object.values(D.users);
+    return later({ asOf: now, today: { orders: t.orders, revenue: t.revenue, avg: t.orders ? Math.round((t.revenue / t.orders) * 100) / 100 : 0, car, delivery, cups: (D.cups || []).filter((c) => c.day === today).length + cupsApp, bookings: todayBk, attended: todayAtt },
+      week: days.map((k) => week[k]), top: [...top.entries()].sort((a, b) => b[1] - a[1]).slice(0, 6).map(([ar, qty]) => ({ ar, qty })),
+      live, customers: us.length, passes: us.filter((u) => u.pass && u.pass.end > now).length, upcoming: { count: upCount, seats: upSeats }, requests: D.bookings.filter((b) => b.status === 'requested').length });
   },
 };

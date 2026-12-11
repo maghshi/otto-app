@@ -4,9 +4,18 @@ service cloud.firestore {
     function signedIn() { return request.auth != null; }
     function isAdmin() { return signedIn() && request.auth.token.admin == true; }
     function mine() { return signedIn() && resource.data.uid == request.auth.uid; }
+    function isSuper() { return isAdmin() && request.auth.token.super == true; }
+    // An admin's permissions are set by the super admin and carried in the sign-in token.
+    function can(p) { return isAdmin() && (request.auth.token.super == true || (request.auth.token.perms is list && p in request.auth.token.perms)); }
 
     // App settings edited from the admin panel. Everyone reads them; only admins change them.
-    match /config/{section} { allow read: if true; allow write: if isAdmin(); }
+    match /config/{section} {
+      allow read: if true;
+      allow write: if (section in ['banner', 'exp', 'moment'] && can('content')) || (section in ['menu', 'main'] && can('prices'));
+    }
+    // The admin team list. Changed only through the adminTeam Cloud Function.
+    match /admins/{email} { allow read: if isSuper(); allow write: if false; }
+    match /passCups/{id} { allow read: if isAdmin(); allow write: if false; }
     // Seats taken per experience date, so the app can show "seats left". Written only by Cloud Functions.
     match /seats/{id} { allow read: if true; allow write: if false; }
 

@@ -2,7 +2,7 @@
 // Cloud Functions and Storage. Has the same interface as api.mock.js.
 // NOTE: this file is type-checked and bundled, but it has not been run against a live Firebase project yet.
 import { initializeApp } from 'firebase/app';
-import { getAuth, onIdTokenChanged, RecaptchaVerifier, signInWithPhoneNumber, signInWithEmailAndPassword, sendEmailVerification, signOut, connectAuthEmulator } from 'firebase/auth';
+import { getAuth, onIdTokenChanged, RecaptchaVerifier, signInWithPhoneNumber, signInWithEmailAndPassword, sendEmailVerification, sendPasswordResetEmail, signOut, connectAuthEmulator } from 'firebase/auth';
 import { getFirestore, doc, collection, query, where, orderBy, limit, onSnapshot, setDoc, deleteDoc, connectFirestoreEmulator } from 'firebase/firestore';
 import { getFunctions, httpsCallable, connectFunctionsEmulator } from 'firebase/functions';
 import { getStorage, ref as sref, uploadBytes, connectStorageEmulator } from 'firebase/storage';
@@ -60,7 +60,7 @@ export function makeFirebaseApi(cfg) {
         uid = u ? u.uid : null;
         if (!u) { if (last !== 'out') { last = 'out'; cb(null); } return; }
         const t = await u.getIdTokenResult();
-        const me = { uid: u.uid, phone: u.phoneNumber || '', email: u.email || '', emailVerified: !!u.emailVerified, admin: t.claims.admin === true };
+        const me = { uid: u.uid, phone: u.phoneNumber || '', email: u.email || '', emailVerified: !!u.emailVerified, admin: t.claims.admin === true, super: t.claims.super === true, perms: Array.isArray(t.claims.perms) ? t.claims.perms : [] };
         const sig = JSON.stringify(me);
         if (sig === last) return;
         last = sig; cb(me);
@@ -81,7 +81,7 @@ export function makeFirebaseApi(cfg) {
     async signOut() { await signOut(auth); },
     saveProfile: (name) => call('saveProfile')({ name }),
     watchMe(cb) { return uid ? onSnapshot(doc(db, 'users', uid), (s) => cb(s.exists() ? s.data() : null), (e) => { console.error('me', e); cb(null); }) : (cb(null), noop); },
-    watchOrders: (cb) => mine('orders', 20, cb),
+    watchOrders: (cb) => mine('orders', 50, cb),
     watchBookings: (cb) => mine('bookings', 30, cb),
     watchConfig(cb) {
       const un = SECTIONS.map((s) => onSnapshot(doc(db, 'config', s), (snap) => {
@@ -124,5 +124,10 @@ export function makeFirebaseApi(cfg) {
     watchAllOrders(cb) { return adminWatch(query(collection(db, 'orders'), orderBy('createdMs', 'desc'), limit(60)), cb, 'orders'); },
     watchAllBookings(cb) { return adminWatch(query(collection(db, 'bookings'), orderBy('createdMs', 'desc'), limit(80)), cb, 'bookings'); },
     adminSetStatus: (kind, id, status) => call('adminSetStatus')({ kind, id, status }),
+    adminScan: (code, commit) => call('adminScan')({ code, commit: !!commit }),
+    adminDashboard: () => call('adminDashboard')({}),
+    adminTeam: (action, d) => call('adminTeam')({ action, ...(d || {}) }),
+    // A new admin has no password yet: Firebase emails them a link to set one (which also confirms their address).
+    async adminInvite(email) { await sendPasswordResetEmail(auth, String(email).trim()); return true; },
   };
 }

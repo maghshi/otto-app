@@ -27,7 +27,24 @@ const catalog = new Map(JSON.parse(readFileSync(new URL('./shared/catalog.json',
 const str = (v, max) => String(v == null ? '' : v).trim().slice(0, max);
 const bad = (code, extra) => new HttpsError('failed-precondition', code, extra || null);
 const need = (req) => { if (!req.auth) throw new HttpsError('unauthenticated', 'sign_in_required'); return req.auth.uid; };
-const needAdmin = (req) => { if (!req.auth || req.auth.token.admin !== true) throw new HttpsError('permission-denied', 'admin_only'); return req.auth.uid; };
+// ---------- admin roles ----------
+// Super admins are the addresses in OTTO_ADMIN_EMAILS. They add other admins from the panel and choose what each may do.
+const PERMS = ['dashboard', 'orders', 'bookings', 'scan', 'content', 'prices'];
+const superEmails = () => ADMIN_EMAILS.value().split(',').map((s) => s.trim().toLowerCase()).filter(Boolean);
+const adminDoc = (email) => db.doc('admins/' + email);
+const cleanPerms = (list) => PERMS.filter((p) => Array.isArray(list) && list.includes(p));
+/** Who is calling and what they may do. Reads the team list on every call, so a removed admin loses access at once. */
+async function staff(req, perm) {
+  const t = req.auth && req.auth.token;
+  if (!t || t.admin !== true || !t.email_verified) throw new HttpsError('permission-denied', 'admin_only');
+  const email = String(t.email || '').toLowerCase();
+  if (email && superEmails().includes(email)) return { email, super: true, perms: PERMS };
+  const s = email ? await adminDoc(email).get() : null;
+  if (!s || !s.exists || s.data().active === false) throw new HttpsError('permission-denied', 'admin_only');
+  const perms = cleanPerms(s.data().perms);
+  if (perm === 'super' || (perm && !perms.includes(perm))) throw new HttpsError('permission-denied', 'no_permission');
+  return { email, super: false, perms };
+}
 const orderNo = (p) => p + '-' + String(Math.floor(1000 + Math.random() * 9000));
 
 async function loadCfg(tx, now, secs) {
@@ -294,15 +311,151 @@ export const expirePending = onSchedule('every 15 minutes', async () => {
 });
 
 // ---------- admin ----------
-/** Grants the admin role to a signed-in, email-verified account whose address is in OTTO_ADMIN_EMAILS. */
+/**
+ * Gives a signed-in, email-verified account its admin role: super admin if the address is in OTTO_ADMIN_EMAILS,
+ * otherwise whatever the super admin set for it in the team list. Keeps the token claims in step with that.
+ */
 export const adminSync = onCall(async (req) => {
   need(req);
-  const t = req.auth.token, list = ADMIN_EMAILS.value().split(',').map((s) => s.trim().toLowerCase()).filter(Boolean);
-  const email = String(t.email || '').toLowerCase();
-  if (!email || !list.includes(email)) return { admin: false, reason: 'not_listed' };
+  const t = req.auth.token, email = String(t.email || '').toLowerCase();
+  const isSuper = !!email && superEmails().includes(email);
+  let perms = null, name = '';
+  if (!isSuper && email) {
+    const s = await adminDoc(email).get();
+    if (s.exists && s.data().active !== false) { perms = cleanPerms(s.data().perms); name = s.data().name || ''; }
+  }
+  if (!isSuper && !perms) {
+    if (t.admin === true) await getAuth().setCustomUserClaims(req.auth.uid, null);
+    return { admin: false, reason: 'not_listed' };
+  }
   if (!t.email_verified) return { admin: false, reason: 'verify_email' };
-  if (t.admin !== true) await getAuth().setCustomUserClaims(req.auth.uid, { admin: true });
-  return { admin: true, refresh: t.admin !== true };
+  const want = isSuper ? { admin: true, super: true } : { admin: true, perms };
+  const have = t.admin === true ? (t.super === true ? { admin: true, super: true } : { admin: true, perms: cleanPerms(t.perms) }) : null;
+  const changed = JSON.stringify(want) !== JSON.stringify(have);
+  if (changed) await getAuth().setCustomUserClaims(req.auth.uid, want);
+  return { admin: true, super: isSuper, perms: isSuper ? PERMS : perms, name, email, refresh: changed };
+});
+
+/** Super admin only: list, add/update or remove the other admins and their permissions. */
+export const adminTeam = onCall(async (req) => {
+  const who = await staff(req);
+  if (!who.super) throw new HttpsError('permission-denied', 'super_only');
+  const d = req.data || {}, now = Date.now();
+  if (d.action === 'list') {
+    const snap = await db.collection('admins').get();
+    return { supers: superEmails(), perms: PERMS, team: snap.docs.map((x) => ({ email: x.id, name: x.data().name || '', perms: cleanPerms(x.data().perms), updatedMs: x.data().updatedMs || 0 })).sort((a, b) => a.email.localeCompare(b.email)) };
+  }
+  const email = str(d.email, 120).toLowerCase();
+  if (!/^[^\s@/]+@[^\s@/]+\.[^\s@/]+$/.test(email)) throw bad('bad_email');
+  if (superEmails().includes(email)) throw bad('is_super');
+  if (d.action === 'save') {
+    const perms = cleanPerms(d.perms), name = str(d.name, 60);
+    let user, created = false;
+    try { user = await getAuth().getUserByEmail(email); }
+    catch (e) { if (e && e.code === 'auth/user-not-found') { user = await getAuth().createUser({ email, displayName: name || undefined }); created = true; } else throw e; }
+    await adminDoc(email).set({ email, name, perms, active: true, uid: user.uid, updatedMs: now, updatedBy: who.email }, { merge: true });
+    if (user.emailVerified) await getAuth().setCustomUserClaims(user.uid, { admin: true, perms });
+    return { ok: true, created };
+  }
+  if (d.action === 'remove') {
+    await adminDoc(email).delete();
+    try { const user = await getAuth().getUserByEmail(email); await getAuth().setCustomUserClaims(user.uid, null); await getAuth().revokeRefreshTokens(user.uid); }
+    catch (e) { logger.warn('admin removed but account not cleaned', email, e && e.code); }
+    return { ok: true };
+  }
+  throw bad('bad_action');
+});
+
+/**
+ * Staff scan. Reads a customer's QR (or a typed booking number / mobile number) and, with commit:true,
+ * confirms attendance for a booking or takes today's Daily Pass cup.
+ *   OTTO:B:<booking id>   booking        OTTO:P:<user id>   Daily Pass
+ *   OTTO:OTTO-123456 / OTTO-PASS:OTTO-123456   member card  ->  Daily Pass
+ */
+export const adminScan = onCall(async (req) => {
+  const who = await staff(req, 'scan');
+  const d = req.data || {}, code = str(d.code, 120), commit = d.commit === true, now = Date.now(), today = L.dayKey(now);
+  let bref = null, uref = null, m;
+  if ((m = /^OTTO:B:([A-Za-z0-9]{6,40})$/.exec(code))) bref = db.doc('bookings/' + m[1]);
+  else if ((m = /^OTTO:P:([A-Za-z0-9]{6,60})$/.exec(code))) uref = userRef(m[1]);
+  else if ((m = /^(?:OTTO|OTTO-PASS):(OTTO-\d{6})$/i.exec(code)) || (m = /^(OTTO-\d{6})$/i.exec(code))) {
+    const q = await db.collection('users').where('memberId', '==', m[1].toUpperCase()).limit(1).get();
+    if (!q.empty) uref = q.docs[0].ref;
+  } else if (/^(BK|MO)-\d{4}$/i.test(code)) {
+    const q = await db.collection('bookings').where('no', '==', code.toUpperCase()).limit(10).get();
+    const live = q.docs.filter((x) => x.data().status !== 'cancelled').sort((a, b) => (b.data().createdMs || 0) - (a.data().createdMs || 0));
+    if (live.length || !q.empty) bref = (live[0] || q.docs[0]).ref;
+  } else if (L.validPhoneSA(code)) {
+    const q = await db.collection('users').where('phone', '==', L.e164SA(code)).limit(1).get();
+    if (!q.empty) uref = q.docs[0].ref;
+  } else throw bad('scan_bad_code');
+  if (!bref && !uref) throw bad('scan_not_found');
+
+  if (bref) return db.runTransaction(async (tx) => {
+    const s = await tx.get(bref);
+    if (!s.exists) throw bad('scan_not_found');
+    const b = s.data();
+    const why = b.status === 'cancelled' ? 'cancelled' : b.status === 'pending' ? 'unpaid' : b.status === 'requested' ? 'not_confirmed' : b.attendedMs ? 'already' : '';
+    if (commit) { if (why) throw bad('scan_' + why); tx.update(bref, { attendedMs: now, attendedBy: who.email }); }
+    return { type: 'booking', id: s.id, no: b.no, ar: b.ar, kind: b.kind, date: b.date, time: b.time || '', seats: b.seats || 0, total: b.total || 0,
+      name: (b.customer || {}).name || '', phone: (b.customer || {}).phone || '', status: b.status, attendedMs: commit ? now : b.attendedMs || null,
+      isToday: b.date === today, can: !commit && !why, why: commit ? '' : why, done: commit };
+  });
+
+  return db.runTransaction(async (tx) => {
+    const cfg = await loadCfg(tx, now, ['menu']);
+    const s = await tx.get(uref);
+    if (!s.exists) throw bad('scan_not_found');
+    const u = s.data(), st = L.passState(u.pass, now), can = L.passCupAvailable(u.pass, now);
+    const why = !st.has || !st.alive ? 'no_pass' : st.paused ? 'paused' : !can ? 'already' : '';
+    if (commit) {
+      if (why) throw bad('scan_' + why);
+      const it = catalog.get(L.COTD[1]), val = (it && +L.unitPrice(it, 0, cfg.menu)) || 1;
+      tx.update(uref, { pass: { ...u.pass, used: { ...(u.pass.used || {}), [today]: val } } });
+      tx.set(db.doc('passCups/' + s.id + '_' + today), { uid: s.id, day: today, by: who.email, ms: now, where: 'store' });
+    }
+    return { type: 'pass', uid: s.id, name: u.name || '', phone: u.phone || '', memberId: u.memberId || '', left: st.left, endMs: st.has ? u.pass.end : null,
+      cups: Object.keys((u.pass && u.pass.used) || {}).length + (commit ? 1 : 0), can: !commit && !why, why: commit ? '' : why, done: commit };
+  });
+});
+
+/** Numbers for the admin dashboard: today, the last 7 days, and what is coming up. */
+export const adminDashboard = onCall(async (req) => {
+  await staff(req, 'dashboard');
+  const now = Date.now(), today = L.dayKey(now), days = Array.from({ length: 7 }, (_, i) => L.dayKey(now - (6 - i) * L.DAY));
+  const users = db.collection('users');
+  const [ords, bks, nUsers, nPass, nCups, nReq] = await Promise.all([
+    db.collection('orders').where('createdMs', '>=', now - 7 * L.DAY).orderBy('createdMs', 'desc').limit(3000).get(),
+    db.collection('bookings').where('date', '>=', today).limit(1000).get(),
+    users.count().get(), users.where('pass.end', '>', now).count().get(),
+    db.collection('passCups').where('day', '==', today).count().get(),
+    db.collection('bookings').where('status', '==', 'requested').count().get(),
+  ]);
+  const week = Object.fromEntries(days.map((k) => [k, { day: k, orders: 0, revenue: 0 }])), top = new Map();
+  let live = 0, cupsApp = 0, car = 0, delivery = 0;
+  ords.forEach((x) => {
+    const o = x.data(), k = L.dayKey(o.createdMs), ps = (o.pay || {}).status;
+    if (typeof o.status === 'number' && o.status < 3 && ps !== 'pending') live += 1;
+    if (o.status === 'cancelled' || ps === 'pending' || ps === 'expired' || !week[k]) return;
+    week[k].orders += 1; week[k].revenue += +o.total || 0;
+    if (k === today) { if (o.pass) cupsApp += 1; if (o.mode === 'car') car += 1; else delivery += 1; }
+    (o.lines || []).forEach((l) => top.set(l.ar, (top.get(l.ar) || 0) + (+l.qty || 0)));
+  });
+  let upCount = 0, upSeats = 0, todayBk = 0, todayAtt = 0;
+  bks.forEach((x) => {
+    const b = x.data();
+    if (b.status === 'cancelled' || b.status === 'pending') return;
+    upCount += 1; upSeats += +b.seats || 0;
+    if (b.date === today) { todayBk += 1; if (b.attendedMs) todayAtt += 1; }
+  });
+  const t = week[today];
+  return {
+    asOf: now,
+    today: { orders: t.orders, revenue: Math.round(t.revenue * 100) / 100, avg: t.orders ? Math.round((t.revenue / t.orders) * 100) / 100 : 0, car, delivery, cups: nCups.data().count + cupsApp, bookings: todayBk, attended: todayAtt },
+    week: days.map((k) => ({ day: k, orders: week[k].orders, revenue: Math.round(week[k].revenue * 100) / 100 })),
+    top: [...top.entries()].sort((a, b) => b[1] - a[1]).slice(0, 6).map(([ar, qty]) => ({ ar, qty })),
+    live, customers: nUsers.data().count, passes: nPass.data().count, upcoming: { count: upCount, seats: upSeats }, requests: nReq.data().count,
+  };
 });
 // ---------- notifications ----------
 // Sent from adminSetStatus (the only place an order's status moves forward) instead of a Firestore trigger:
@@ -320,8 +473,8 @@ async function notifyOrderStatus(before, status) {
 }
 
 export const adminSetStatus = onCall(async (req) => {
-  needAdmin(req);
   const d = req.data || {}, id = str(d.id, 40);
+  await staff(req, d.kind === 'order' ? 'orders' : 'bookings');
   if (d.kind === 'order') {
     const ok = [0, 1, 2, 3, 'cancelled'].includes(d.status);
     if (!ok) throw bad('bad_status');
