@@ -36,7 +36,8 @@ export function makeFirebaseApi(cfg) {
     catch (e) { throw Object.assign(new Error(e.message || 'failed'), { code: e.message || e.code, details: e.details || null }); }
   };
   const err = (code) => Object.assign(new Error(code), { code });
-  const authErr = (e) => err(({ 'auth/invalid-verification-code': 'bad_code', 'auth/code-expired': 'otp_expired', 'auth/invalid-phone-number': 'bad_phone', 'auth/too-many-requests': 'too_many_requests',
+  const authErr = (e) => { console.error('auth', e && e.code, e && e.message); return authErr0(e); };
+  const authErr0 = (e) => err(({ 'auth/operation-not-allowed': 'sms_not_enabled', 'auth/captcha-check-failed': 'captcha_failed', 'auth/quota-exceeded': 'too_many_requests', 'auth/invalid-verification-code': 'bad_code', 'auth/code-expired': 'otp_expired', 'auth/invalid-phone-number': 'bad_phone', 'auth/too-many-requests': 'too_many_requests',
     'auth/invalid-credential': 'bad_credentials', 'auth/wrong-password': 'bad_credentials', 'auth/user-not-found': 'bad_credentials', 'auth/invalid-email': 'bad_credentials', 'auth/network-request-failed': 'network' })[e && e.code] || 'auth_failed');
   let verifier = null, confirmation = null, uid = null;
   const list = (snap) => snap.docs.map((d) => ({ id: d.id, ...d.data() }));

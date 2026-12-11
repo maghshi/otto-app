@@ -1021,6 +1021,7 @@ const ERR={
   sold_out:['اكتمل العدد لهذا الموعد','That date is fully booked'], bad_date:['اختر تاريخ صحيح','Choose a valid date'], date_passed:['هذا الموعد فات','That date has passed'], bad_seats:['عدد المقاعد غير صحيح','Invalid number of seats'],
   occasion_required:['اختر المناسبة','Choose the occasion'], package_required:['اختر الباقة','Choose a package'],
   payment_mismatch:['مبلغ الدفع ما طابق الطلب — تواصل معنا','The payment did not match the order — please contact us'], not_pending:['هذا الطلب ما يحتاج دفع','This no longer needs payment'],
+  sms_not_enabled:['الرسائل النصية لسا ما تفعّلت لهذي الدولة — كلّم المسؤول','Text messages are not enabled for this country yet'], captcha_failed:['ما قدرنا نتحقق من المتصفح — حدّث الصفحة وجرّب','Browser check failed — refresh and try again'],
   bad_credentials:['البريد أو كلمة المرور غير صحيحة','Wrong email or password'], admin_only:['للإداريين فقط','Admins only'],
 };
 const errMsg=e=>{ const c=String((e&&(e.code||e.message))||''); const m=ERR[c]; return m?L(m[0],m[1]):L('صار خطأ، جرّب مرة ثانية','Something went wrong. Please try again.'); };
