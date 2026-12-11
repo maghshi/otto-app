@@ -7,3 +7,4 @@ functions/shared/
 *service-account*.json
 sa.json
 .env.local
+out/
