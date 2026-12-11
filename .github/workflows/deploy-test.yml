@@ -24,7 +24,9 @@ jobs:
           MOYASAR_SECRET_KEY: ${{ secrets.MOYASAR_SECRET_KEY }}
           GOOGLE_APPLICATION_CREDENTIALS: ${{ runner.temp }}/sa.json
         run: |
+          if [ -z "$SA_JSON" ]; then echo "The GitHub secret FIREBASE_SERVICE_ACCOUNT is missing or empty. Add it under Settings > Secrets and variables > Actions > Secrets."; exit 1; fi
           printf '%s' "$SA_JSON" > "$GOOGLE_APPLICATION_CREDENTIALS"
+          node -e "const j=JSON.parse(require('fs').readFileSync(process.env.GOOGLE_APPLICATION_CREDENTIALS,'utf8')); if(j.type!=='service_account') throw new Error('not a service account key')" 2>/dev/null || { echo "FIREBASE_SERVICE_ACCOUNT is not a valid service-account JSON file. Paste the whole file contents, from the first { to the last }."; exit 1; }
           case "$MOYASAR_SECRET_KEY" in
             sk_live_*) echo "MOYASAR_SECRET_KEY is a LIVE key. The test environment only accepts sk_test_ keys."; exit 1 ;;
             sk_test_*) printf '%s' "$MOYASAR_SECRET_KEY" | npx --yes firebase-tools@latest functions:secrets:set MOYASAR_SECRET_KEY --data-file=- --project "${{ vars.FIREBASE_PROJECT_ID }}" --force ;;
