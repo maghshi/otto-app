@@ -14,9 +14,9 @@ window.OTTO_CONFIG = {
     measurementId: 'G-G6KE5ZHQD9'
   },
   moyasar: {
-    publishableKey: 'pk_test_YOUR-KEY', // the PUBLISHABLE test key only. The secret key never goes in this file.
-    // Take the current asset addresses from Moyasar's "Basic integration" guide and paste them here:
-    js: '',
-    css: ''
+    publishableKey: 'pk_test_1CcP9r38CgGLzY2gjEKHexaGq9eDxfpSiZjfMcx7', // the PUBLISHABLE test key only. The secret key never goes in this file.
+    // Moyasar payment form, version from their "Basic integration" guide (checked 2026-12-12):
+    js: 'https://cdn.moyasar.com/mpf/1.15.0/moyasar.js',
+    css: 'https://cdn.moyasar.com/mpf/1.15.0/moyasar.css'
   }
 };
