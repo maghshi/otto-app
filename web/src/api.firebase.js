@@ -12,6 +12,18 @@ import { e164SA, validPhoneSA } from '../../shared/logic.js';
 export function makeFirebaseApi(cfg) {
   const app = initializeApp(cfg.firebase);
   const auth = getAuth(app), db = getFirestore(app), fns = getFunctions(app, cfg.region || 'me-central1'), storage = getStorage(app);
+  // Admin lists. Right after the admin role is granted, Firestore can still be holding the old token for a
+  // moment and refuse the first read; retry a few times instead of leaving the board empty until a reload.
+  function adminWatch(q, cb, name, tries = 0) {
+    let stop = () => {}, dead = false;
+    stop = onSnapshot(q, (s) => cb(list(s)), (e) => {
+      if (dead) return;
+      if (e && e.code === 'permission-denied' && tries < 6) {
+        setTimeout(async () => { if (dead) return; try { if (auth.currentUser) await auth.currentUser.getIdToken(true); } catch (x) {} stop = adminWatch(q, cb, name, tries + 1); }, 1200 * (tries + 1));
+      } else { console.error(name, e); cb([]); }
+    });
+    return () => { dead = true; stop(); };
+  }
   auth.languageCode = 'ar';
   if (cfg.emulators) { // local development with the Firebase Emulator Suite (see SETUP.md)
     connectAuthEmulator(auth, 'http://127.0.0.1:9099', { disableWarnings: true });
@@ -108,8 +120,8 @@ export function makeFirebaseApi(cfg) {
       return { id, url: this.imageUrl(id) };
     },
     imageUrl(id) { return id ? `https://firebasestorage.googleapis.com/v0/b/${bucket}/o/${encodeURIComponent('exp/' + id)}?alt=media` : ''; },
-    watchAllOrders(cb) { return onSnapshot(query(collection(db, 'orders'), orderBy('createdMs', 'desc'), limit(60)), (s) => cb(list(s)), (e) => { console.error('orders', e); cb([]); }); },
-    watchAllBookings(cb) { return onSnapshot(query(collection(db, 'bookings'), orderBy('createdMs', 'desc'), limit(80)), (s) => cb(list(s)), (e) => { console.error('bookings', e); cb([]); }); },
+    watchAllOrders(cb) { return adminWatch(query(collection(db, 'orders'), orderBy('createdMs', 'desc'), limit(60)), cb, 'orders'); },
+    watchAllBookings(cb) { return adminWatch(query(collection(db, 'bookings'), orderBy('createdMs', 'desc'), limit(80)), cb, 'bookings'); },
     adminSetStatus: (kind, id, status) => call('adminSetStatus')({ kind, id, status }),
   };
 }
