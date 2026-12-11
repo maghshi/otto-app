@@ -40,11 +40,17 @@ export function makeFirebaseApi(cfg) {
     pay: { mock: false, publishableKey: cfg.moyasar && cfg.moyasar.publishableKey, js: cfg.moyasar && cfg.moyasar.js, css: cfg.moyasar && cfg.moyasar.css },
 
     onAuth(cb) {
+      // onIdTokenChanged also fires on every user.reload(), so only report real changes; otherwise a listener
+      // that reloads the user (adminSync does) would call itself for ever.
+      let last = '';
       return onIdTokenChanged(auth, async (u) => {
         uid = u ? u.uid : null;
-        if (!u) return cb(null);
+        if (!u) { if (last !== 'out') { last = 'out'; cb(null); } return; }
         const t = await u.getIdTokenResult();
-        cb({ uid: u.uid, phone: u.phoneNumber || '', email: u.email || '', emailVerified: !!u.emailVerified, admin: t.claims.admin === true });
+        const me = { uid: u.uid, phone: u.phoneNumber || '', email: u.email || '', emailVerified: !!u.emailVerified, admin: t.claims.admin === true };
+        const sig = JSON.stringify(me);
+        if (sig === last) return;
+        last = sig; cb(me);
       });
     },
     async sendOtp(phone, containerId) {
@@ -87,7 +93,8 @@ export function makeFirebaseApi(cfg) {
     async adminSignIn(email, password) { try { await signInWithEmailAndPassword(auth, String(email).trim(), password); return true; } catch (e) { throw authErr(e); } },
     async adminSendVerify() { if (auth.currentUser) await sendEmailVerification(auth.currentUser); return true; },
     async adminSync() {
-      if (auth.currentUser) await auth.currentUser.reload();
+      // reload picks up a freshly confirmed email; the forced token refresh is what lets the server see it
+      if (auth.currentUser) { await auth.currentUser.reload(); await auth.currentUser.getIdToken(true); }
       /** @type {any} */
       const r = await call('adminSync')({});
       if (r.admin && auth.currentUser) await auth.currentUser.getIdToken(true); // pick up the new role

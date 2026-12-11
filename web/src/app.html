@@ -911,9 +911,10 @@ async function admAuth(){
   const u=AUTH.user;
   if(!u||!u.email){ A.auth='signin'; return admRR(); }
   if(u.admin) return admIn();
-  A.auth='checking'; admRR();
-  try{ const r=await API.adminSync(); if(r.admin) return admIn(); A.auth=r.reason==='verify_email'?'verify':'denied'; }
-  catch(e){ A.auth='denied'; A.err=errMsg(e); }
+  if(A.syncing) return;                       // one role check at a time
+  A.syncing=true; A.auth='checking'; admRR();
+  try{ const r=await API.adminSync(); A.syncing=false; if(r.admin) return admIn(); A.auth=r.reason==='verify_email'?'verify':'denied'; }
+  catch(e){ A.syncing=false; A.auth='denied'; A.err=errMsg(e); }
   admRR();
 }
 function admIn(){
