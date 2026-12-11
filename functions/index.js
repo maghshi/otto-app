@@ -2,7 +2,6 @@
 // seats or roles happens here; the app can only read its own data (see firestore.rules).
 import { onCall, HttpsError } from 'firebase-functions/v2/https';
 import { onSchedule } from 'firebase-functions/v2/scheduler';
-import { onDocumentUpdated } from 'firebase-functions/v2/firestore';
 import { setGlobalOptions } from 'firebase-functions/v2';
 import { defineSecret, defineString } from 'firebase-functions/params';
 import { logger } from 'firebase-functions';
@@ -305,13 +304,31 @@ export const adminSync = onCall(async (req) => {
   if (t.admin !== true) await getAuth().setCustomUserClaims(req.auth.uid, { admin: true });
   return { admin: true, refresh: t.admin !== true };
 });
+// ---------- notifications ----------
+// Sent from adminSetStatus (the only place an order's status moves forward) instead of a Firestore trigger:
+// triggers need Eventarc in the database's region, and me-central2 does not allow it.
+const ORDER_SMS = {
+  car: { 2: 'أوتو: طلبك {no} جاهز. بلّغنا من التطبيق أول ما توصل ونطلعه لسيارتك.' },
+  delivery: { 2: 'أوتو: طلبك {no} في الطريق لك.' },
+};
+async function notifyOrderStatus(before, status) {
+  if (before.status === status) return;
+  const tpl = (ORDER_SMS[before.mode] || {})[status];
+  if (!tpl || !before.customer || !before.customer.phone) return;
+  try { await sendSms(before.customer.phone, tpl.replace('{no}', before.no)); }
+  catch (e) { logger.error('order status SMS failed', e); }
+}
+
 export const adminSetStatus = onCall(async (req) => {
   needAdmin(req);
   const d = req.data || {}, id = str(d.id, 40);
   if (d.kind === 'order') {
     const ok = [0, 1, 2, 3, 'cancelled'].includes(d.status);
     if (!ok) throw bad('bad_status');
-    await db.doc('orders/' + id).update({ status: d.status, statusMs: Date.now() });
+    const ref = db.doc('orders/' + id), snap = await ref.get();
+    if (!snap.exists) throw bad('order_not_found');
+    await ref.update({ status: d.status, statusMs: Date.now() });
+    await notifyOrderStatus(snap.data(), d.status);
   } else if (d.kind === 'booking') {
     if (!['confirmed', 'cancelled'].includes(d.status)) throw bad('bad_status');
     await db.runTransaction(async (tx) => {
@@ -324,14 +341,4 @@ export const adminSetStatus = onCall(async (req) => {
   return { ok: true };
 });
 
-// ---------- notifications ----------
-const ORDER_SMS = {
-  car: { 2: 'أوتو: طلبك {no} جاهز. بلّغنا من التطبيق أول ما توصل ونطلعه لسيارتك.' },
-  delivery: { 2: 'أوتو: طلبك {no} في الطريق لك.' },
-};
-export const onOrderStatus = onDocumentUpdated('orders/{id}', async (event) => {
-  const a = event.data.before.data(), b = event.data.after.data();
-  if (a.status === b.status) return;
-  const tpl = (ORDER_SMS[b.mode] || {})[b.status];
-  if (tpl && b.customer && b.customer.phone) await sendSms(b.customer.phone, tpl.replace('{no}', b.no));
-});
+
