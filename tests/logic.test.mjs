@@ -97,3 +97,15 @@ test('theme: only inside its dates, only with valid colours, classic means none'
   assert.equal(L.themeNow({ ...th, from: '2026-12-01', to: '2026-12-31' }, now).id, 'winter');
   assert.equal(L.themeNow({ ...th, primary: 'red;}' }, now), null);
 });
+
+test('car details: all required, plate is 1-3 letters + 1-4 digits', () => {
+  const ok = L.normCar({ model: 'كامري', color: 'أبيض', letters: 'أ ب ج', digits: '١٢٣٤' });
+  assert.deepEqual(ok.car, { model: 'كامري', color: 'أبيض', letters: 'أبج', digits: '1234', plate: 'أ ب ج 1234' });
+  assert.equal(L.normCar({ model: 'Camry', color: 'White', letters: 'abc', digits: '7' }).car.plate, 'A B C 7');
+  assert.equal(L.normCar({ model: '', color: 'White', letters: 'A', digits: '1' }).error, 'car_details_required');
+  assert.equal(L.normCar({ model: 'Camry', color: 'White', letters: '', digits: '1' }).error, 'bad_plate');
+  assert.equal(L.normCar({ model: 'Camry', color: 'White', letters: 'ABCD', digits: '1' }).error, 'bad_plate');
+  assert.equal(L.normCar({ model: 'Camry', color: 'White', letters: 'A1', digits: '1' }).error, 'bad_plate');
+  assert.equal(L.normCar({ model: 'Camry', color: 'White', letters: 'AB', digits: '12345' }).error, 'bad_plate');
+  assert.equal(L.normCar({ model: 'Camry', color: 'White', letters: 'AB', digits: '' }).error, 'bad_plate');
+});

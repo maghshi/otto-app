@@ -79,7 +79,7 @@ export function makeFirebaseApi(cfg) {
       try { await confirmation.confirm(String(code).trim()); confirmation = null; return true; } catch (e) { throw authErr(e); }
     },
     async signOut() { await signOut(auth); },
-    saveProfile: (name) => call('saveProfile')({ name }),
+    saveProfile: (name, car) => call('saveProfile')(car ? { name, car } : { name }),
     watchMe(cb) { return uid ? onSnapshot(doc(db, 'users', uid), (s) => cb(s.exists() ? s.data() : null), (e) => { console.error('me', e); cb(null); }) : (cb(null), noop); },
     watchOrders: (cb) => mine('orders', 50, cb),
     watchBookings: (cb) => mine('bookings', 30, cb),

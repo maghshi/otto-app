@@ -43,10 +43,11 @@ export const api = {
     D.session = { uid: 'u' + pendingPhone.replace(/\D/g, ''), phone: pendingPhone }; pendingPhone = null; emit(); return later(true);
   },
   async signOut() { D.session = null; emit(); },
-  async saveProfile(name) {
+  async saveProfile(name, car) {
     const uid = me(); name = String(name || '').trim().slice(0, 60);
     if (name.length < 2) throw err('name_required');
-    if (D.users[uid]) D.users[uid].name = name;
+    const nc = car ? L.normCar(car) : null; if (nc && nc.error) throw err(nc.error);
+    if (D.users[uid]) { D.users[uid].name = name; if (nc) D.users[uid].car = nc.car; }
     else D.users[uid] = { name, phone: D.session.phone, memberId: 'OTTO-' + String(Math.floor(100000 + Math.random() * 900000)), stamps: 0, points: 0, freeDrinks: 0, pass: null };
     emit(); return later({ ok: true });
   },
@@ -58,7 +59,7 @@ export const api = {
 
   async placeOrder(d) {
     const uid = me(), now = Date.now(), c = cfg(now), u = user(uid);
-    if (d.mode === 'car' && !(d.car && d.car.model && d.car.color)) throw err('car_details_required');
+    const nc = d.mode === 'car' ? L.normCar(d.car) : { car: null }; if (nc.error) throw err(nc.error); if (nc.car) { d = { ...d, car: nc.car }; u.car = nc.car; }
     if (d.mode === 'delivery' && !(d.addr && d.addr.district && d.addr.street)) throw err('address_required');
     const off = L.orderBlocked(c.app, { mode: d.mode, pay: d.pay, cart: d.cart, catalog }); if (off) throw err(off);
     const q = L.quote({ cart: d.cart, catalog, main: c.main, menu: c.menu, user: u, mode: d.mode, useFree: !!d.useFree, usePts: !!d.usePts, now });

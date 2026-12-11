@@ -69,12 +69,15 @@ async function getUser(tx, uid) {
 export const saveProfile = onCall(async (req) => {
   const uid = need(req), name = str(req.data && req.data.name, 60);
   if (name.length < 2) throw bad('name_required');
+  const nc = req.data && req.data.car ? L.normCar(req.data.car) : null;
+  if (nc && nc.error) throw bad(nc.error);
+  const extra = nc ? { car: nc.car } : {};
   const phone = req.auth.token.phone_number || '';
   if (!phone) throw bad('phone_required');
   await db.runTransaction(async (tx) => {
     const s = await tx.get(userRef(uid));
-    if (s.exists) tx.update(userRef(uid), { name });
-    else tx.set(userRef(uid), { name, phone, memberId: 'OTTO-' + String(Math.floor(100000 + Math.random() * 900000)), stamps: 0, points: 0, freeDrinks: 0, pass: null, createdAt: FieldValue.serverTimestamp() });
+    if (s.exists) tx.update(userRef(uid), { name, ...extra });
+    else tx.set(userRef(uid), { name, phone, memberId: 'OTTO-' + String(Math.floor(100000 + Math.random() * 900000)), stamps: 0, points: 0, freeDrinks: 0, pass: null, ...extra, createdAt: FieldValue.serverTimestamp() });
   });
   return { ok: true };
 });
@@ -84,9 +87,10 @@ export const placeOrder = onCall(async (req) => {
   const uid = need(req), d = req.data || {}, now = Date.now();
   const pay = d.pay === 'card' ? 'card' : 'cod';
   const mode = d.mode;
-  const car = { model: str(d.car && d.car.model, 60), color: str(d.car && d.car.color, 40), plate: str(d.car && d.car.plate, 20) };
+  const nc = mode === 'car' ? L.normCar(d.car) : { car: null };
+  if (nc.error) throw bad(nc.error);
+  const car = nc.car;
   const addr = { district: str(d.addr && d.addr.district, 80), street: str(d.addr && d.addr.street, 160), note: str(d.addr && d.addr.note, 200) };
-  if (mode === 'car' && (!car.model || !car.color)) throw bad('car_details_required');
   if (mode === 'delivery' && (!addr.district || !addr.street)) throw bad('address_required');
   const ref = db.collection('orders').doc();
   const out = await db.runTransaction(async (tx) => {
@@ -100,7 +104,7 @@ export const placeOrder = onCall(async (req) => {
     // Deductions (pass cup, free drink, points) are taken now so they cannot be used twice;
     // earnings (stamps, points) are added when the order is confirmed: at once for cash, on payment for card.
     const effects = L.applyOrder(user, card ? { ...q, stamps: 0, earn: 0 } : q, cfg.main, now);
-    tx.update(userRef(uid), effects);
+    tx.update(userRef(uid), car ? { ...effects, car } : effects);   // remember the car for next time
     const order = {
       uid, no: orderNo('OT'), mode, status: 0, arrived: false, lines: q.lines,
       sub: q.sub, pass: q.pass, free: q.free, pts: q.pts, fee: q.fee, total: q.total, stamps: q.stamps, earn: q.earn,

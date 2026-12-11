@@ -493,6 +493,7 @@ body.adm{--green:#294222;--gold:#CB9650;--red:#8F2E28;--deep:#02130d;--bg:#F5F0E
 .pvw .ph{padding:14px 16px 46px;color:#F7EDD4}.pvw .ph .lg{height:22px;width:60px;fill:currentColor;display:block}.pvw .ph b{display:block;font-size:20px;font-weight:800;margin-top:22px}.pvw .ph small{font-family:var(--en);letter-spacing:.2em;font-size:10px;font-weight:700}
 .pvw .pb2{padding:0 14px 16px;margin-top:-26px}.pvw .pg{border-radius:14px;padding:11px 12px;color:#F7EDD4;font-weight:800;font-size:13.5px;display:flex;align-items:center;gap:10px}.pvw .pg .motif{width:24px;height:24px;flex:none}
 .pvw .pc{border-radius:14px;padding:12px;margin-top:10px;color:#F7EDD4;font-weight:800;font-size:13.5px}.pvw .pbt{display:block;border-radius:12px;padding:11px;margin-top:10px;text-align:center;font-weight:800;font-size:14px;color:#F7EDD4}.pvw .pvk{display:inline-block;border-radius:99px;padding:2px 10px;font-size:11.5px;color:#fff;margin-inline-start:6px}
+.plt{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 </style>
 <div id="sheet" hidden></div>
 <div id="toast" role="status" aria-live="polite"></div>
@@ -756,7 +757,9 @@ function vCart(){
   ${S.mode==='car'?`<div class="sm mute">${L('عطنا وصف سيارتك عشان نعرفك أول ما توصل.','Tell us your car so we spot you when you arrive.')}</div>
     <div class="two"><label class="f">${L('نوع السيارة','Car make / model')}<input data-f="car.model" value="${esc(car.model)}" placeholder="${L('مثال: كامري','e.g. Camry')}"></label>
     <label class="f">${L('اللون','Colour')}<input data-f="car.color" value="${esc(car.color)}" placeholder="${L('أبيض','White')}"></label></div>
-    <label class="f">${L('رقم اللوحة (اختياري)','Plate number (optional)')}<input data-f="car.plate" value="${esc(car.plate)}"></label>
+    <div class="plt"><label class="f">${L('حروف اللوحة','Plate letters')}<input data-f="car.letters" id="cpl" value="${esc(car.letters||'')}" maxlength="5" autocapitalize="characters" autocomplete="off" placeholder="${L('أ ب ج','ABC')}"></label>
+      <label class="f">${L('أرقام اللوحة','Plate numbers')}<input data-f="car.digits" id="cpd" value="${esc(car.digits||'')}" maxlength="4" inputmode="numeric" dir="ltr" autocomplete="off" placeholder="1234"></label></div>
+    <p class="sm mute" style="margin:6px 0 0">${L('كل بيانات السيارة مطلوبة، وتنحفظ في حسابك للمرة الجاية.','All car details are required and are saved to your account for next time.')}</p>
     <div class="lbl">${L('متى توصل؟','When will you arrive?')}</div>
     <div class="opts">${[['asap','بأسرع وقت','ASAP'],['15','بعد 15 دقيقة','In 15 min'],['30','بعد 30 دقيقة','In 30 min']].map(x=>`<button class="opt" data-pick="${x[0]}" aria-pressed="${S.pickup===x[0]}">${L(x[1],x[2])}</button>`).join('')}</div>`
   :`<div class="two"><label class="f">${L('الحي','District')}<input data-f="addr.district" value="${esc(ad.district)}" autocomplete="address-level2"></label>
@@ -897,6 +900,14 @@ function vAccount(){
     ${ui.editName?`${ui.err?`<p class="err">${esc(ui.err)}</p>`:''}<div class="two" style="margin-top:12px"><button class="btn sml ghost" style="width:100%" data-act="cancelname">${L('إلغاء','Cancel')}</button><button class="btn sml" style="width:100%" data-act="savename">${L('حفظ','Save')}</button></div>`:''}
     <div class="facts"><div><span>${L('رقم العضوية','Member number')}</span><span class="num">${esc(p.id||'')}</span></div>
       <div><span>${L('رقم الجوال','Mobile')}</span><span class="sm mute">${L('يتغيّر بالتواصل مع أوتو','Contact OTTO to change it')}</span></div></div></div>
+  <h2 class="h2"><span>${L('سيارتي','My car')}</span></h2>
+  <div class="card">${ui.ecar?(()=>{ const car=ui.ecar; return `<div class="two"><label class="f">${L('نوع السيارة','Car make / model')}<input data-f="ecar.model" value="${esc(car.model||'')}" placeholder="${L('مثال: كامري','e.g. Camry')}"></label>
+      <label class="f">${L('اللون','Colour')}<input data-f="ecar.color" value="${esc(car.color||'')}" placeholder="${L('أبيض','White')}"></label></div>
+      <div class="plt"><label class="f">${L('حروف اللوحة','Plate letters')}<input data-f="ecar.letters" id="epl" value="${esc(car.letters||'')}" maxlength="5" autocapitalize="characters" autocomplete="off" placeholder="${L('أ ب ج','ABC')}"></label>
+      <label class="f">${L('أرقام اللوحة','Plate numbers')}<input data-f="ecar.digits" id="epd" value="${esc(car.digits||'')}" maxlength="4" inputmode="numeric" dir="ltr" autocomplete="off" placeholder="1234"></label></div>
+      ${ui.err?`<p class="err">${esc(ui.err)}</p>`:''}<div class="two" style="margin-top:12px"><button class="btn sml ghost" style="width:100%" data-act="cancelcar">${L('إلغاء','Cancel')}</button><button class="btn sml" style="width:100%" data-act="savecar">${L('حفظ السيارة','Save car')}</button></div>`; })()
+    :p.car?`<div class="acc"><div style="flex:1;min-width:0"><b style="font-weight:800;font-size:16px;display:block">${esc(p.car.model)} · ${esc(p.car.color)}</b><span class="sm mute"><bdi>${esc(p.car.plate||'')}</bdi></span></div><button class="btn sml ghost" data-act="editcar">${L('تعديل','Edit')}</button></div>`
+    :`<div class="acc"><span class="sm mute" style="flex:1">${L('احفظ سيارتك عشان نعرفك أسرع وقت الاستلام.','Save your car so we spot you faster at pickup.')}</span><button class="btn sml" data-act="editcar">${L('أضف سيارتي','Add my car')}</button></div>`}</div>
   <div class="card" style="margin-top:14px;padding-block:4px">
     ${APP.show.loyalty?`<a class="rowl" href="#loyalty"><span><b style="font-weight:800">${L('بطاقة الولاء','Loyalty card')}</b><br><span class="sm mute">${L(`${S.stamps}/${CONFIG.stampsGoal} أختام · ${S.points} نقطة${S.freeDrinks?` · ${S.freeDrinks} مشروب مجاني`:''}`,`${S.stamps}/${CONFIG.stampsGoal} stamps · ${S.points} points${S.freeDrinks?` · ${S.freeDrinks} free`:''}`)}</span></span><span class="sp"></span>${chev}</a>`:''}
     ${APP.show.pass?`<a class="rowl" href="#pass"><span><b style="font-weight:800">${L('اشتراك قهوة اليوم','Daily Pass')}</b><br><span class="sm mute">${passAlive()?(passPaused()?L('موقف مؤقتاً','Paused'):L(`ساري · باقي ${passLeft()} يوم`,`Active · ${passLeft()} days left`)):L('غير مشترك','Not subscribed')}</span></span><span class="sp"></span>${chev}</a>`:''}
@@ -1290,7 +1301,7 @@ function vAdmin(){
       <nav class="adn">${groups.map(g=>`<div class="ng">${g[0]}</div>${g[1].map(item).join('')}`).join('')}</nav>
       <div class="adu"><span class="av">${esc((A.me.email||'o').slice(0,1).toUpperCase())}</span><div class="ut"><b>${A.me.super?'المشرف العام':'إداري'}</b><small dir="ltr">${esc(A.me.email)}</small></div><button class="ux" data-act="admlogout" title="تسجيل الخروج" aria-label="تسجيل الخروج">${AICON.out}</button></div></aside>
     <button class="adk" data-act="admnav" aria-label="إغلاق القائمة" tabindex="-1"></button>
-    <div class="adm2"><header class="adh"><button class="mn" data-act="admnav" aria-label="القائمة">${AICON.menu}</button><h1>${title}</h1><span id="adchip">${admChip()}</span><span class="sp"></span><a class="btn sml gold" href="./" target="_blank" rel="noopener">افتح التطبيق</a></header>
+    <div class="adm2"><header class="adh"><button class="mn" data-act="admnav" aria-label="القائمة">${AICON.menu}</button><h1>${title}</h1><span id="adchip">${admChip()}</span><span class="sp"></span><a class="btn sml gold" href="${esc((window.OTTO_CONFIG||{}).appUrl||'./')}" target="_blank" rel="noopener">افتح التطبيق</a></header>
     <section class="adb">${body}</section>
     ${['sec','orders','bookings','dash','scan','team'].includes(A.sec)?'':`<footer class="adf"><span id="addirty" class="sm">${A.dirty[A.sec]?'عندك تغييرات ما انحفظت':''}</span><span class="sp"></span>
       ${A.confirm?`<span class="sm">ترجّع هذا القسم للقيم الافتراضية؟</span><button class="btn sml ghost" data-act="adkeep">لا</button><button class="btn sml" style="background:var(--red);color:var(--cream)" data-act="adreset">إيه، رجّعه</button>`
@@ -1335,6 +1346,7 @@ const ERR={
   scan_not_confirmed:['الحجز ينتظر تأكيد الفريق','That booking is not confirmed yet'], scan_already:['انمسح قبل','Already scanned'], scan_no_pass:['ما عنده اشتراك شغّال','No active pass'], scan_paused:['الاشتراك موقف مؤقتاً','The pass is paused'],
   mode_unavailable:['طريقة الاستلام هذي غير متاحة حالياً','That order type is not available right now'], pay_unavailable:['طريقة الدفع هذي غير متاحة حالياً','That payment method is not available right now'], section_unavailable:['هذي الخدمة غير متاحة حالياً','This service is not available right now'],
   no_permission:['ما عندك صلاحية لهذا الإجراء','You do not have permission for this'], super_only:['للمشرف العام فقط','Super admin only'], bad_email:['البريد غير صحيح','That email is not valid'], is_super:['هذا البريد مشرف عام','That address is a super admin'],
+  bad_plate:['اللوحة: حروف من 1 إلى 3 وأرقام من 1 إلى 4','Plate: 1–3 letters and 1–4 numbers'],
   bad_credentials:['البريد أو كلمة المرور غير صحيحة','Wrong email or password'], admin_only:['للإداريين فقط','Admins only'],
 };
 const errMsg=e=>{ const c=String((e&&(e.code||e.message))||''); const m=ERR[c]; return m?L(m[0],m[1]):L('صار خطأ، جرّب مرة ثانية','Something went wrong. Please try again.'); };
@@ -1349,7 +1361,7 @@ function subsUser(u){
   Object.assign(S,{profile:null,stamps:0,points:0,freeDrinks:0,orders:[],bookings:[],pass:null});
   if(!u||window.OTTO_ADMIN){ AUTH.meLoaded=true; return; }
   unsubs.push(API.watchMe(d=>{
-    if(d){ S.profile={name:d.name,phone:d.phone,id:d.memberId}; S.stamps=d.stamps||0; S.points=d.points||0; S.freeDrinks=d.freeDrinks||0; S.pass=d.pass||null; }
+    if(d){ S.profile={name:d.name,phone:d.phone,id:d.memberId,car:d.car||null}; if(d.car&&!(S.car&&S.car.model&&S.car.letters)) S.car={model:d.car.model,color:d.car.color,letters:d.car.letters,digits:d.car.digits}; S.stamps=d.stamps||0; S.points=d.points||0; S.freeDrinks=d.freeDrinks||0; S.pass=d.pass||null; }
     else { S.profile=null; S.pass=null; }
     AUTH.meLoaded=true; meWaiters.splice(0).forEach(f=>f()); softRender(); }));
   unsubs.push(API.watchOrders(l=>{ S.orders=l.map(o=>({...o,ts:o.createdMs})); softRender(); }));
@@ -1438,7 +1450,9 @@ async function payReturn(){
 // ===== Customer actions (all go through the backend) =====
 function placeOrder(){
   const miss=[];
-  if(S.mode==='car'){ if(!S.car.model) miss.push(L('نوع السيارة','car model')); if(!S.car.color) miss.push(L('لون السيارة','car colour')); }
+  if(S.mode==='car'){ if(!S.car.model) miss.push(L('نوع السيارة','car model')); if(!S.car.color) miss.push(L('لون السيارة','car colour'));
+    if(!S.car.letters) miss.push(L('حروف اللوحة','plate letters')); if(!S.car.digits) miss.push(L('أرقام اللوحة','plate numbers'));
+    if(!miss.length&&LG.normCar(S.car).error){ ui.err=errMsg({code:'bad_plate'}); render(); const e=$('#err'); if(e) e.scrollIntoView({block:'center'}); return; } }
   else { if(!S.addr.district) miss.push(L('الحي','district')); if(!S.addr.street) miss.push(L('العنوان','address')); }
   if(miss.length){ ui.err=L('باقي عليك: ','Still needed: ')+miss.join(L('، ',', ')); render(); const e=$('#err'); if(e) e.scrollIntoView({block:'center'}); return; }
   needAuth(async()=>{
@@ -1537,7 +1551,7 @@ function render(){
 window.addEventListener('scroll',()=>{document.querySelector('.top').classList.toggle('solid',window.scrollY>200)},{passive:true});
 let lastRoute=route(), stack=[], backing=false;
 const PARENT={};
-window.addEventListener('hashchange',()=>{ui.err='';ui.confirm=false;ui.cb=null;ui.editName=false; if(route()==='order') ui.oid=ui.oidNext||null; ui.oidNext=null; if(sh) closeSheet();
+window.addEventListener('hashchange',()=>{ui.err='';ui.confirm=false;ui.cb=null;ui.editName=false;ui.ecar=null; if(route()==='order') ui.oid=ui.oidNext||null; ui.oidNext=null; if(sh) closeSheet();
   if(route()!==lastRoute){ if(!backing){ stack.push(lastRoute); if(stack.length>30) stack.shift(); } lastRoute=route(); window.scrollTo(0,0); }
   backing=false; render()});
 function goBack(){ let to=stack.pop(); while(to&&to===route()) to=stack.pop(); to=to||PARENT[route()]||'home'; backing=true; location.hash=to; }
@@ -1633,6 +1647,10 @@ document.addEventListener('click',e=>{
     else if(a==='place') placeOrder();
     else if(a==='arrived'){ const o=curOrder(); if(o) run(()=>API.setArrived(o.id)); }
     else if(a==='editname'){ ui.editName=true; ui.err=''; render(); const n=$('#accn'); if(n) n.focus(); }
+    else if(a==='editcar'){ const c=(S.profile&&S.profile.car)||{}; ui.ecar={model:c.model||'',color:c.color||'',letters:c.letters||'',digits:c.digits||''}; ui.err=''; render(); }
+    else if(a==='cancelcar'){ ui.ecar=null; ui.err=''; render(); }
+    else if(a==='savecar'){ const r=LG.normCar(ui.ecar||{}); if(r.error){ ui.err=errMsg({code:r.error}); render(); return; }
+      run(async()=>{ await API.saveProfile(S.profile.name,r.car); S.profile.car=r.car; S.car={model:r.car.model,color:r.car.color,letters:r.car.letters,digits:r.car.digits}; save(); ui.ecar=null; ui.err=''; render(); },L('انحفظت سيارتك','Car saved')); }
     else if(a==='cancelname'){ ui.editName=false; ui.err=''; render(); }
     else if(a==='savename'){ const v=(($('#accn')||{}).value||'').trim(); if(v.length<2){ ui.err=L('اكتب اسمك','Enter your name'); render(); return; } run(async()=>{ await API.saveProfile(v); ui.editName=false; ui.err=''; if(S.profile) S.profile.name=v; render(); },L('انحفظ اسمك','Name saved')); }
   }
@@ -1649,6 +1667,9 @@ document.addEventListener('input',e=>{ const t=e.target;
     return; }
   if(t.id==='q'){ ui.q=t.value.trim(); const q=ui.q.toLowerCase(); const list=ITEMS.filter(i=>!HID.has(i.id)&&(ui.cat==='winter'?i.winter:i.cat===ui.cat)&&(ui.cat!=='drinks'||ui.temp==='all'||i.temp===ui.temp)&&(!q||(i.en+' '+i.ar).toLowerCase().includes(q))); $('#grid').innerHTML=list.map(pcard).join('')||`<p class="mute" style="grid-column:1/-1;text-align:center;padding:30px 0">${L('ما لقينا شيء بهذا الاسم.','Nothing matches that search.')}</p>`; return; }
   if(t.id==='pn'||t.id==='pp'){ S.draft[t.id==='pn'?'name':'phone']=t.value; save(); return; }
+  if(t.dataset.f==='car.letters'||t.dataset.f==='ecar.letters'){ const v=[...t.value.replace(/\s+/g,'')].filter(ch=>/\p{L}/u.test(ch)).slice(0,3).join('').toUpperCase(); if(v!==t.value) t.value=v; }
+  if(t.dataset.f==='car.digits'||t.dataset.f==='ecar.digits'){ const v=t.value.replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/\D/g,'').slice(0,4); if(v!==t.value) t.value=v; }
+  if(t.dataset.f&&t.dataset.f.startsWith('ecar.')){ ui.ecar=ui.ecar||{}; ui.ecar[t.dataset.f.slice(5)]=t.value; return; }
   if(t.dataset.f){ if(S.profile&&t.dataset.f.startsWith('draft.')) return; setPath(t.dataset.f,t.value); }
 });
 document.addEventListener('change',e=>{ if(e.target.dataset.up&&route()==='admin'){ admUpload(e.target); return; } if(e.target.dataset.re&&route()==='admin'){ render(); return; } if(e.target.dataset.tog){ S[e.target.dataset.tog]=e.target.checked; save(); render(); } });

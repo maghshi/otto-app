@@ -177,3 +177,17 @@ export function themeNow(raw, now) {
   if (!primary || !accent || !hi || !deep) return null;
   return { id: String(raw.id), primary, accent, hi, deep, motif: Math.abs(Math.round(+raw.motif || 0)) % 6, greet_ar: String(raw.greet_ar || '').slice(0, 80), greet_en: String(raw.greet_en || '').slice(0, 80) };
 }
+
+/**
+ * Car details for car pickup: make/model, colour and the plate, all required.
+ * The plate is two parts: 1–3 letters (Arabic or Latin) and 1–4 digits. Returns { car } or { error }.
+ */
+export function normCar(raw) {
+  const c = raw || {}, model = String(c.model || '').trim().slice(0, 60), color = String(c.color || '').trim().slice(0, 40);
+  const rawL = [...String(c.letters || '').replace(/\s+/g, '')], rawD = String(c.digits || '').replace(/\s+/g, '').replace(/[٠-٩]/g, (d) => String('٠١٢٣٤٥٦٧٨٩'.indexOf(d)));
+  if (!model || !color) return { error: 'car_details_required' };
+  if (rawL.length < 1 || rawL.length > 3 || !rawL.every((ch) => /\p{L}/u.test(ch))) return { error: 'bad_plate' };
+  if (!/^\d{1,4}$/.test(rawD)) return { error: 'bad_plate' };
+  const letters = rawL.join('').toUpperCase();
+  return { car: { model, color, letters, digits: rawD, plate: [...letters].join(' ') + ' ' + rawD } };
+}
