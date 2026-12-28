@@ -358,12 +358,13 @@ function render() {
   const act = document.activeElement, actId = act && act.id, sel = act && act.selectionStart;
   const fresh = (leads || []).filter(l => !l.data.done).length;
   $('#tabs').replaceChildren(...TABS.map(([c, label]) => h('button', { type: 'button', role: 'tab', 'aria-selected': c === col ? 'true' : 'false', onclick: () => { S.tab = c; if (c === 'dash') loadVisits(); render(); } }, label, (c === 'leads' && fresh) ? h('span', { class: 'cnt', text: String(fresh) }) : null)));
+  igButton(col === 'insta' && !!window.ottoSite);
   if (col === 'dash') return renderDash();
   if (col === 'leads') return renderLeads();
   if (col === 'subs') return renderSubs();
   if (col === 'secs') return renderSecs();
   if (col === 'social') return renderSocialTab();
-  $('#help').textContent = sc.help;
+  $('#help').textContent = (col === 'insta' && window.ottoSite) ? 'الموقع يسحب آخر 8 منشورات من انستقرام كل ساعة بعد ربط الحساب. وتقدر تضيف منشور يدوي من زر إضافة.' : sc.help;
   const ready = db && items[col] !== null;
   $('#add').hidden = !ready;
   const box = $('#list');
@@ -393,6 +394,21 @@ function render() {
   if (actId) { const el = document.getElementById(actId); if (el) { el.focus(); try { if (sel != null) el.setSelectionRange(sel, sel); } catch (e) {} } }
 }
 $('#add').addEventListener('click', () => { const id = 'new' + Date.now().toString(36); S.fresh[S.tab].push(id); render(); const c = $('#list').lastElementChild; if (c) c.scrollIntoView({ block: 'center' }); });
+
+// On the hosted site: pull the latest Instagram posts now instead of waiting for the hourly run.
+const IG_MSG = { not_connected: 'حساب انستقرام ما انربط للحين.', token_rejected: 'انستقرام رفض الربط. يحتاج توكن جديد.', instagram_unreachable: 'ما قدرنا نوصل انستقرام الآن. جرّب بعد شوي.' };
+function igButton(show) {
+  let b = $('#igSync');
+  if (!show) { if (b) b.remove(); return; }
+  if (b) return;
+  b = h('button', { class: 'btn', id: 'igSync', type: 'button', text: 'اسحب من انستقرام الآن', onclick: async () => {
+    b.disabled = true; b.textContent = 'جاري السحب…';
+    try { const r = await window.ottoSite.syncInstagram(); setStatus(r && r.ok ? 'انسحبت ' + r.posts + ' منشورات من انستقرام.' : (IG_MSG[r && r.reason] || 'ما انسحبت المنشورات.'), !(r && r.ok)); }
+    catch (e) { setStatus('ما انسحبت المنشورات: ' + ((e && e.message) || 'خطأ'), true); }
+    b.disabled = false; b.textContent = 'اسحب من انستقرام الآن';
+  } });
+  $('#add').before(b);
+}
 
 async function seedAll() {
   try {

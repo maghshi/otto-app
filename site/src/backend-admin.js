@@ -23,6 +23,7 @@ const assets = {
   },
 };
 
+window.ottoSite = { syncInstagram: async () => (await httpsCallable(fns, 'siteInstagramSync')({})).data };
 let allow; const ready = new Promise((r) => { allow = r; });
 window.claude = { use: async (name) => { await ready; return name === 'db' ? db : name === 'assets' ? assets : null; } };
 

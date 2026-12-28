@@ -39,6 +39,8 @@ service cloud.firestore {
     match /site_programs/{id} { allow read: if true; allow write: if can('content'); }
     // Instagram posts shown under "تابعنا": added by hand from the admin page, or by the server.
     match /site_insta/{id} { allow read: if true; allow write: if can('content'); }
+    // The Instagram connection's token and status: server only.
+    match /site_private/{id} { allow read, write: if false; }
     function shortText(v, max) { return v is string && v.size() <= max; }
     // "عندك مقهى؟" messages: any visitor may send one; only admins read, tick or delete them.
     match /site_leads/{id} {

@@ -8,11 +8,13 @@ import { logger } from 'firebase-functions';
 import { initializeApp } from 'firebase-admin/app';
 import { getFirestore, FieldValue } from 'firebase-admin/firestore';
 import { getAuth } from 'firebase-admin/auth';
+import { getStorage } from 'firebase-admin/storage';
 import { readFileSync } from 'node:fs';
 import * as L from './shared/logic.js';
 import { DEFAULT_MAIN, DEFAULT_MOMENT, DEFAULT_MENU, defaultExp } from './shared/defaults.js';
 import { fetchPayment } from './moyasar.js';
 import { sendSms } from './sms.js';
+import { syncInstagram } from './instagram.js';
 
 initializeApp();
 const db = getFirestore();
@@ -20,6 +22,7 @@ const db = getFirestore();
 setGlobalOptions({ region: process.env.OTTO_REGION || 'me-central1', maxInstances: 10 });
 
 const MOYASAR_SECRET_KEY = defineSecret('MOYASAR_SECRET_KEY');
+const INSTAGRAM_TOKEN = defineSecret('INSTAGRAM_TOKEN'); // long-lived Instagram token for the website's feed; 'unset' until connected
 const ADMIN_EMAILS = defineString('OTTO_ADMIN_EMAILS', { default: '' });
 const PENDING_MINUTES = 30; // unpaid card orders/bookings are released after this long
 
@@ -505,3 +508,16 @@ export const adminSetStatus = onCall(async (req) => {
 });
 
 
+
+// ---------- website: Instagram feed ----------
+const instagramRun = () => syncInstagram({ db, bucket: getStorage().bucket(), seedToken: INSTAGRAM_TOKEN.value(), log: logger });
+/** Every hour: copy the latest Instagram posts into the website's "تابعنا" grid and keep the token fresh. */
+export const siteInstagramHourly = onSchedule({ schedule: 'every 60 minutes', secrets: [INSTAGRAM_TOKEN] }, async () => {
+  const r = await instagramRun();
+  if (!r.ok && r.reason !== 'not_connected') logger.warn('instagram sync', r.reason);
+});
+/** The same, on demand from the website's admin page (content permission). */
+export const siteInstagramSync = onCall({ secrets: [INSTAGRAM_TOKEN] }, async (req) => {
+  await staff(req, 'content');
+  return instagramRun();
+});
