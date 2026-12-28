@@ -28,5 +28,45 @@ service cloud.firestore {
     // Payment bookkeeping: admins may look, nobody writes from a client.
     match /payments/{id} { allow read: if isAdmin(); allow write: if false; }
     match /passOrders/{id} { allow read: if isAdmin(); allow write: if false; }
+
+    // ---------- the website (ottoroastery.com) ----------
+    // Its collections are prefixed site_ so they never mix with the app's data.
+    // Content: everyone reads; admins with the "content" permission edit from the website's admin page.
+    match /site_config/{id} { allow read: if true; allow write: if can('content'); }
+    match /site_slides/{id} { allow read: if true; allow write: if can('content'); }
+    match /site_crops/{id} { allow read: if true; allow write: if can('content'); }
+    match /site_posts/{id} { allow read: if true; allow write: if can('content'); }
+    match /site_programs/{id} { allow read: if true; allow write: if can('content'); }
+    // Instagram posts shown under "تابعنا": added by hand from the admin page, or by the server.
+    match /site_insta/{id} { allow read: if true; allow write: if can('content'); }
+    function shortText(v, max) { return v is string && v.size() <= max; }
+    // "عندك مقهى؟" messages: any visitor may send one; only admins read, tick or delete them.
+    match /site_leads/{id} {
+      allow create: if request.resource.data.keys().hasOnly(['name', 'phone', 'cafe', 'message', 'at', 'done'])
+                    && request.resource.data.keys().hasAll(['name', 'phone', 'message', 'at', 'done'])
+                    && shortText(request.resource.data.name, 120) && shortText(request.resource.data.phone, 30)
+                    && shortText(request.resource.data.get('cafe', ''), 160) && shortText(request.resource.data.message, 4000)
+                    && shortText(request.resource.data.at, 40) && request.resource.data.done == false;
+      allow read, update, delete: if can('content');
+    }
+    // Blog subscriptions: any visitor may add an address; only admins see the list.
+    match /site_subscribers/{id} {
+      allow create: if request.resource.data.keys().hasOnly(['email', 'at'])
+                    && request.resource.data.email is string && request.resource.data.email.size() <= 120
+                    && request.resource.data.email.matches('^[^@ ]+@[^@ ]+[.][^@ ]+$') && shortText(request.resource.data.at, 40);
+      allow read, update, delete: if can('content');
+    }
+    // Anonymous visit counters for the admin dashboard (no personal data): a page writes its own record, admins read.
+    match /site_visits/{id} {
+      allow create, update: if request.resource.data.keys().hasOnly(['day', 'at', 'device', 'sections', 'clicks', 'crops', 'posts', 'slides'])
+                            && shortText(request.resource.data.day, 10) && shortText(request.resource.data.at, 40)
+                            && request.resource.data.device in ['mobile', 'desktop']
+                            && request.resource.data.sections is map && request.resource.data.sections.size() <= 30
+                            && request.resource.data.clicks is map && request.resource.data.clicks.size() <= 60
+                            && request.resource.data.crops is map && request.resource.data.crops.size() <= 60
+                            && request.resource.data.posts is map && request.resource.data.posts.size() <= 200
+                            && request.resource.data.slides is map && request.resource.data.slides.size() <= 60;
+      allow read, delete: if can('content');
+    }
   }
 }

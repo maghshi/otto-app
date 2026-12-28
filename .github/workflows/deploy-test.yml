@@ -1,4 +1,4 @@
-# Deploys rules, Cloud Functions and the web app (app + /admin) to the Firebase TEST project.
+# Deploys rules, Cloud Functions, the web app (app + /admin) and the website (site/) to the Firebase TEST project.
 # Needs, in the repository settings:
 #   Variables → FIREBASE_PROJECT_ID          (the test project id)
 #   Secrets   → FIREBASE_SERVICE_ACCOUNT     (the service-account JSON, pasted whole)
@@ -18,6 +18,7 @@ jobs:
       - run: npm test
       - run: npm ci --prefix functions && npm run check --prefix functions
       - run: npm ci --prefix web && npm run check --prefix web && npm run build --prefix web
+      - run: node site/build.mjs
       - name: Deploy to Firebase
         env:
           SA_JSON: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
@@ -33,5 +34,8 @@ jobs:
             "") echo "No MOYASAR_SECRET_KEY secret in GitHub; using the one already in Secret Manager, if any." ;;
             *) echo "MOYASAR_SECRET_KEY does not look like a Moyasar secret key (expected sk_test_…)."; exit 1 ;;
           esac
+          # The website has its own Hosting address (see .firebaserc, target "site"); create it the first time.
+          SITE_ID=$(node -e "const r=JSON.parse(require('fs').readFileSync('.firebaserc','utf8'));console.log(r.targets[r.projects.default].hosting.site[0])")
+          if npx --yes firebase-tools@latest hosting:sites:get "$SITE_ID" --project "${{ vars.FIREBASE_PROJECT_ID }}" >/dev/null 2>&1; then echo "Hosting site $SITE_ID exists."; else npx --yes firebase-tools@latest hosting:sites:create "$SITE_ID" --project "${{ vars.FIREBASE_PROJECT_ID }}" --non-interactive; fi
           npx --yes firebase-tools@latest deploy --project "${{ vars.FIREBASE_PROJECT_ID }}" --non-interactive --force
           rm -f "$GOOGLE_APPLICATION_CREDENTIALS"

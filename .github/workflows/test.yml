@@ -10,3 +10,4 @@ jobs:
       - run: npm test
       - run: npm ci --prefix functions && npm run check --prefix functions
       - run: npm ci --prefix web && npm run check --prefix web && npm run build --prefix web
+      - run: node site/build.mjs

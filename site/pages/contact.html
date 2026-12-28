@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OTTO — للتواصل معنا</title>
+<meta name="claude:search" content="Contact page of the OTTO coffee website for cafés that want OTTO coffee and sweets wholesale, in Arabic. A dark green panel with the phone number beside a short form: full name, phone, café name and message. Contact form, wholesale enquiry page.">
+<link rel="stylesheet" href="shared.css">
+<style>
+/* Two halves: a green panel that explains and gives the phone, and the form. On a phone they stack. */
+body{background:#f6f3ea;min-height:100vh;display:flex;flex-direction:column}
+.bar{padding:16px 0}
+.bar .wrap{display:flex;align-items:center;justify-content:space-between;gap:16px}
+.bar .logo{height:36px;width:auto;fill:var(--green);display:block}
+.bar a.back{font-weight:700;border:1.5px solid var(--green);color:var(--green);border-radius:999px;padding:8px 18px;min-height:44px;display:inline-flex;align-items:center}
+.split{flex:1;display:grid;grid-template-columns:1fr 1.1fr;gap:clamp(24px,5vw,80px);align-items:stretch;padding-block:clamp(16px,3vw,40px) clamp(40px,6vw,80px)}
+.panel{background:var(--green);color:var(--cream);border-radius:28px;padding:clamp(28px,5vw,64px);display:flex;flex-direction:column;gap:20px;position:relative;overflow:hidden;animation:slidein .8s cubic-bezier(.2,.8,.2,1) both}
+.panel .rose{position:absolute;width:360px;height:360px;bottom:-120px;inset-inline-end:-110px;background:var(--green2)}
+.panel h1{margin:0;font-weight:800;font-size:clamp(34px,4.6vw,56px);line-height:1.2;color:var(--gold);position:relative}
+.panel p{margin:0;font-size:19px;line-height:1.9;position:relative}
+.panel .tel{font-size:28px;font-weight:600;text-decoration:underline;align-self:flex-start;position:relative}
+.panel .slog{margin-top:auto;letter-spacing:.26em;font-weight:600;font-size:14px;color:#cfe0d4;position:relative}
+.form{display:flex;flex-direction:column;gap:18px;align-self:center;width:100%;max-width:560px;animation:slidein .8s .12s cubic-bezier(.2,.8,.2,1) both}
+.f{display:flex;flex-direction:column;gap:6px}
+.f label{font-weight:700;color:#3c4a43}
+.f input,.f textarea{font:inherit;font-size:17px;padding:14px 16px;border:1.5px solid var(--line);border-radius:14px;background:#fff;color:var(--ink);min-height:52px;transition:border-color .2s,box-shadow .2s}
+.f input:focus,.f textarea:focus{outline:none;border-color:var(--green);box-shadow:0 0 0 4px rgba(15,61,46,.12)}
+html[dir="rtl"] #phone{text-align:right}
+.f textarea{min-height:170px;resize:vertical;line-height:1.7}
+.f .err{color:var(--red);font-size:14px;font-weight:700;min-height:0}
+.f.bad input,.f.bad textarea{border-color:var(--red)}
+#send{align-self:flex-start;font-size:18px;padding:15px 44px}
+#send:disabled{opacity:.55;cursor:default;transform:none;box-shadow:none}
+#formMsg{font-weight:700;color:var(--red)}
+.done{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:10px;align-self:center;width:100%;max-width:560px;animation:slidein .7s cubic-bezier(.2,.8,.2,1) both}
+.done img{width:190px}
+.done h2{margin:0;font-weight:800;font-size:34px}
+.done p{margin:0;color:#3c4a43;font-size:18px}
+@keyframes slidein{from{opacity:0;transform:translateY(30px)}}
+@media(max-width:860px){.split{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><g id="ottologo"><path d="M96.24,226.28c-29.18,0-52.52-7.45-70.01-22.37C8.74,189,0,167.37,0,139.05s8.74-49.94,26.23-64.86c17.49-14.91,40.82-22.37,70.01-22.37s51.87,7.46,69.36,22.37c17.49,14.92,26.23,36.53,26.23,64.86s-8.75,49.95-26.23,64.86c-17.49,14.92-40.61,22.37-69.36,22.37ZM95.92,224.02c13.09,0,23.66-8.37,31.7-25.11,8.05-16.74,12.07-36.69,12.07-59.87s-4.02-42.81-12.07-59.55c-8.05-16.74-18.62-25.11-31.7-25.11s-23.66,8.37-31.7,25.11c-8.05,16.74-12.07,36.59-12.07,59.55s4.02,43.13,12.07,59.87c8.05,16.74,18.61,25.11,31.7,25.11Z"></path><path d="M253.31,225.96c-10.94,0-19.58-2.58-25.91-7.72-6.33-5.15-9.5-11.91-9.5-20.28v-111.05c0-9.01-.97-15.72-2.9-20.12-1.93-4.4-4.51-7.29-7.73-8.69-3.22-1.39-6.87-2.09-10.94-2.09h-4.51l1.29-3.22h2.9c14.59,0,28.59-4.51,42-13.52,13.41-9.01,22.37-22.1,26.88-39.27h3.22v52.79h32.83l-2.9,3.22h-29.93v138.73c0,10.3,4.4,15.77,13.2,16.42,3.43,0,6.33-.75,8.69-2.25,2.36-1.5,3.86-3.32,4.51-5.47l.32.64c-1.93,5.37-6.55,10.36-13.84,14.97-7.3,4.62-16.53,6.92-27.68,6.92Z"></path><path d="M378.52,225.96c-10.94,0-19.58-2.58-25.91-7.72-6.33-5.15-9.5-11.91-9.5-20.28v-111.05c0-9.01-.97-15.72-2.9-20.12-1.93-4.4-4.51-7.29-7.72-8.69-3.22-1.39-6.87-2.09-10.94-2.09h-4.51l1.29-3.22h2.9c14.59,0,28.59-4.51,42-13.52,13.41-9.01,22.37-22.1,26.88-39.27h3.22v52.79h32.83l-2.9,3.22h-29.93v138.73c0,10.3,4.4,15.77,13.2,16.42,3.43,0,6.33-.75,8.69-2.25,2.36-1.5,3.86-3.32,4.51-5.47l.32.64c-1.93,5.37-6.55,10.36-13.84,14.97-7.3,4.62-16.53,6.92-27.68,6.92Z"></path><path d="M522.4,226.28c-29.18,0-52.52-7.45-70.01-22.37-17.49-14.91-26.23-36.53-26.23-64.86s8.74-49.94,26.23-64.86c17.49-14.91,40.82-22.37,70.01-22.37s51.87,7.46,69.36,22.37c17.49,14.92,26.23,36.53,26.23,64.86s-8.75,49.95-26.23,64.86c-17.49,14.92-40.61,22.37-69.36,22.37ZM522.08,224.02c13.09,0,23.66-8.37,31.7-25.11,8.05-16.74,12.07-36.69,12.07-59.87s-4.02-42.81-12.07-59.55c-8.05-16.74-18.62-25.11-31.7-25.11s-23.66,8.37-31.7,25.11c-8.05,16.74-12.07,36.59-12.07,59.55s4.02,43.13,12.07,59.87c8.05,16.74,18.61,25.11,31.7,25.11Z"></path></g></defs></svg>
+<div class="bar"><div class="wrap"><a href="index.html#top" aria-label="أوتو"><svg class="logo" viewBox="0 0 618 226.28" aria-hidden="true"><use href="#ottologo"/></svg></a><span style="display:flex;gap:10px"><button class="langbtn" type="button">EN</button><a class="back" href="index.html#top">رجوع للموقع</a></span></div></div>
+<main class="wrap split">
+  <div class="panel">
+    <div class="rose sy sy-col spin" aria-hidden="true"></div>
+    <h1>للتواصل معنا</h1>
+    <p>عندك مقهى وتبي محاصيل أوتو أو حلا أوتو في فاترينتك؟ نحمّص البن في محمصتنا ونجهّز الحلا في مطبخنا، ونوصّله لمقهاك. اكتب لنا بياناتك وطلبك، وفريقنا يتواصل معك.</p>
+    <a class="tel en" href="tel:0115001669">011 500 1669</a>
+    <div class="slog en">FEEL THE ORIGIN</div>
+  </div>
+  <div class="form" id="form">
+    <div class="f"><label for="name">الاسم الكامل *</label><input id="name" name="name" autocomplete="name" placeholder="مثال: محمد بن عبدالله" maxlength="80"><div class="err" id="e-name" role="alert"></div></div>
+    <div class="f"><label for="phone">رقم التواصل *</label><input id="phone" name="phone" type="tel" dir="ltr" autocomplete="tel" inputmode="tel" placeholder="05xxxxxxxx" maxlength="20"><div class="err" id="e-phone" role="alert"></div></div>
+    <div class="f"><label for="cafe">اسم المقهى</label><input id="cafe" name="cafe" autocomplete="organization" maxlength="80"></div>
+    <div class="f"><label for="message">الرسالة *</label><textarea id="message" name="message" placeholder="وش تحتاج؟ محاصيل، حلا، أو الاثنين…" maxlength="1500"></textarea><div class="err" id="e-message" role="alert"></div></div>
+    <div id="formMsg" role="alert"></div>
+    <button class="btn gold" id="send" type="button">إرسال</button>
+  </div>
+  <div class="done" id="done" hidden>
+    <img class="bob" src="img/ch-party.png" alt="">
+    <h2>وصلتنا رسالتك</h2>
+    <p>فريق أوتو بيتواصل معك قريب.</p>
+    <a class="btn ghost" href="index.html#top" style="margin-top:10px">رجوع للموقع</a>
+  </div>
+</main>
+
+<script src="i18n.js"></script>
+<script>
+const $ = s => document.querySelector(s);
+const form = $('#form');
+let dbP = (window.claude && window.claude.use) ? window.claude.use('db') : Promise.resolve(null);
+function setErr(id, text) { $('#e-' + id).textContent = text; $('#' + id).closest('.f').classList.toggle('bad', !!text); return !text; }
+// the page runs where forms cannot submit, so the button sends from script
+async function send() {
+  const name = $('#name').value.trim(), phone = $('#phone').value.trim(), cafe = $('#cafe').value.trim(), message = $('#message').value.trim();
+  let ok = true;
+  ok = setErr('name', name.length >= 2 ? '' : 'اكتب اسمك الكامل.') && ok;
+  ok = setErr('phone', /^[+\d][\d\s-]{7,18}$/.test(phone) ? '' : 'اكتب رقم جوال صحيح، مثل 05xxxxxxxx.') && ok;
+  ok = setErr('message', message.length >= 5 ? '' : 'اكتب رسالتك.') && ok;
+  if (!ok) { const bad = form.querySelector('.bad input, .bad textarea'); if (bad) bad.focus(); return; }
+  const btn = $('#send'); btn.disabled = true; btn.textContent = 'جاري الإرسال…'; $('#formMsg').textContent = '';
+  try {
+    const db = await Promise.race([dbP, new Promise(r => setTimeout(() => r(null), 12000))]);
+    if (!db) throw new Error('no-db');
+    await db.collection('leads').add({ name, phone, cafe, message, at: new Date().toISOString(), done: false });
+    for (const el of form.querySelectorAll('input, textarea')) el.value = ''; form.hidden = true; $('#done').hidden = false; // shown only after the message is really stored
+  } catch (err) {
+    $('#formMsg').textContent = 'ما قدرنا نرسل رسالتك من هنا. كلّمنا مباشرة على 011 500 1669.';
+    btn.disabled = false; btn.textContent = 'إرسال';
+  }
+}
+$('#send').addEventListener('click', send);
+for (const id of ['name', 'phone', 'cafe']) $('#' + id).addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); send(); } });
+for (const id of ['name', 'phone', 'message']) $('#' + id).addEventListener('input', () => setErr(id, ''));
+</script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+</body>
+</html>

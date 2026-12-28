@@ -1,0 +1,91 @@
+// Admin page: the same database interface, but only after an OTTO admin signs in.
+// Admin accounts and their permissions are the ones managed in the app's admin panel (permission: content).
+import { initializeApp } from 'firebase/app';
+import { getAuth, onIdTokenChanged, signInWithEmailAndPassword, signOut } from 'firebase/auth';
+import { getFunctions, httpsCallable } from 'firebase/functions';
+import { getStorage, ref, uploadBytes } from 'firebase/storage';
+import { makeDb } from './store.js';
+
+const cfg = window.OTTO_CONFIG;
+const app = initializeApp(cfg.firebase);
+const auth = getAuth(app), fns = getFunctions(app, cfg.region || 'me-central1'), storage = getStorage(app);
+const db = makeDb(app);
+
+const EXT = { 'image/png': 'png', 'image/jpeg': 'jpg', 'image/webp': 'webp' };
+const assets = {
+  async upload(file) {
+    const ext = EXT[file.type];
+    if (!ext) throw new Error('الصورة لازم تكون PNG أو JPG أو WebP');
+    if (file.size > 5 * 1024 * 1024) throw new Error('حجم الصورة أكبر من 5 ميجا');
+    const id = Date.now().toString(36) + Math.random().toString(36).slice(2, 10) + '.' + ext;
+    await uploadBytes(ref(storage, 'site/' + id), file, { contentType: file.type, cacheControl: 'public, max-age=31536000' });
+    return { id, url: 'https://firebasestorage.googleapis.com/v0/b/' + cfg.firebase.storageBucket + '/o/site%2F' + id + '?alt=media' };
+  },
+};
+
+let allow; const ready = new Promise((r) => { allow = r; });
+window.claude = { use: async (name) => { await ready; return name === 'db' ? db : name === 'assets' ? assets : null; } };
+
+// ---- sign-in screen ----
+const el = (tag, props, ...kids) => { const n = Object.assign(document.createElement(tag), props || {}); n.append(...kids); return n; };
+const css = el('style', { textContent: `
+#ottoGate{position:fixed;inset:0;z-index:9999;background:#f3ecdc;display:flex;align-items:center;justify-content:center;padding:20px;font-family:Shaheen,Bahnschrift,system-ui,sans-serif}
+#ottoGate form{background:#fff;border-radius:18px;padding:28px;width:min(380px,100%);box-shadow:0 10px 40px rgba(15,61,46,.12)}
+#ottoGate h1{margin:0 0 6px;font-size:22px;color:#0f3d2e}
+#ottoGate p{margin:0 0 16px;color:#5b6b62;font-size:14px;line-height:1.7}
+#ottoGate label{display:block;font-size:13px;color:#0f3d2e;margin:10px 0 4px}
+#ottoGate input{width:100%;box-sizing:border-box;padding:11px 12px;border:1px solid #d8cfb9;border-radius:10px;font:inherit;direction:ltr;text-align:left}
+#ottoGate button{margin-top:16px;width:100%;padding:12px;border:0;border-radius:999px;background:#0f3d2e;color:#f3ecdc;font:inherit;font-weight:700;cursor:pointer}
+#ottoGate button[disabled]{opacity:.6;cursor:default}
+#ottoGate .err{color:#8d2527;font-size:13px;min-height:20px;margin-top:10px}
+#ottoOut{position:fixed;bottom:12px;inset-inline-start:12px;z-index:50;padding:7px 14px;border-radius:999px;border:1px solid #d8cfb9;background:#fff;color:#0f3d2e;font:inherit;font-size:13px;cursor:pointer}
+` });
+let gate = null, outBtn = null;
+function showGate(message) {
+  if (outBtn) { outBtn.remove(); outBtn = null; }
+  if (!gate) {
+    const email = el('input', { type: 'email', id: 'ottoEmail', autocomplete: 'username', required: true });
+    const pass = el('input', { type: 'password', id: 'ottoPass', autocomplete: 'current-password', required: true });
+    const btn = el('button', { type: 'submit', textContent: 'دخول' });
+    const err = el('div', { className: 'err', role: 'alert' });
+    const form = el('form', { noValidate: true },
+      el('h1', { textContent: 'لوحة تحكم موقع أوتو' }),
+      el('p', { textContent: 'ادخل بحساب الأدمن نفسه اللي تستخدمه في لوحة تحكم التطبيق.' }),
+      el('label', { htmlFor: 'ottoEmail', textContent: 'البريد الإلكتروني' }), email,
+      el('label', { htmlFor: 'ottoPass', textContent: 'كلمة المرور' }), pass, btn, err);
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault(); err.textContent = '';
+      if (!email.value.trim() || !pass.value) { err.textContent = 'اكتب البريد وكلمة المرور.'; return; }
+      btn.disabled = true; btn.textContent = 'لحظة…';
+      try { await signInWithEmailAndPassword(auth, email.value.trim(), pass.value); pass.value = ''; }
+      catch (x) { err.textContent = x && x.code === 'auth/network-request-failed' ? 'ما فيه اتصال. جرّب مرة ثانية.' : x && x.code === 'auth/too-many-requests' ? 'محاولات كثيرة. انتظر شوي وجرّب.' : 'البريد أو كلمة المرور غير صحيحة.'; }
+      btn.disabled = false; btn.textContent = 'دخول';
+    });
+    gate = el('div', { id: 'ottoGate' }, form); gate.err = err;
+    document.head.append(css); document.body.append(gate);
+  }
+  gate.hidden = false; gate.style.display = '';
+  if (message) gate.err.textContent = message;
+}
+function hideGate() {
+  if (gate) { gate.style.display = 'none'; }
+  if (!outBtn) { document.head.append(css); outBtn = el('button', { id: 'ottoOut', type: 'button', textContent: 'تسجيل خروج' }); outBtn.addEventListener('click', () => signOut(auth).then(() => location.reload())); document.body.append(outBtn); }
+}
+const may = (c) => c.admin === true && (c.super === true || (Array.isArray(c.perms) && c.perms.includes('content')));
+let checking = false;
+function boot() {
+  onIdTokenChanged(auth, async (user) => {
+    if (!user) { showGate(); return; }
+    if (checking) return; checking = true;
+    try {
+      let t = await user.getIdTokenResult();
+      if (!may(t.claims)) {
+        // First time on this address: ask the server for this account's admin role, as the app's panel does.
+        try { const r = await httpsCallable(fns, 'adminSync')({}); if (r.data && r.data.admin) t = await user.getIdTokenResult(true); else if (r.data && r.data.reason === 'verify_email') { await signOut(auth); showGate('فعّل بريد هذا الحساب أول من لوحة تحكم التطبيق، ثم ادخل هنا.'); return; } } catch (e) { /* falls through to the refusal below */ }
+      }
+      if (may(t.claims)) { hideGate(); allow(); }
+      else { await signOut(auth); showGate('هذا الحساب ما له صلاحية على محتوى الموقع.'); }
+    } finally { checking = false; }
+  });
+}
+if (document.body) boot(); else addEventListener('DOMContentLoaded', boot);

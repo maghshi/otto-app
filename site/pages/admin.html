@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OTTO — لوحة التحكم</title>
+<meta name="claude:search" content="Admin panel for the OTTO coffee website, in Arabic. Editors add, edit, reorder and delete the homepage slider slides, the coffee crops and the blog articles, and upload photos. Content management page, dashboard, CMS.">
+<link rel="stylesheet" href="shared.css">
+<style>
+/* Admin: three tabs (slider, crops, articles). Each item is a card with its fields, a save button, reorder and delete. Content is stored in the artifact database. */
+body{background:var(--cream2)}
+.top{background:var(--green);color:var(--cream);padding:16px 0}
+.top .wrap{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.top h1{margin:0;font-size:22px;font-weight:800}
+.top a{border:1.5px solid var(--cream);border-radius:999px;padding:8px 18px;font-weight:700;min-height:44px;display:inline-flex;align-items:center}
+#status{margin:18px 0 0;padding:12px 16px;border-radius:14px;background:#fff;font-weight:700}
+#status.bad{background:#f6dcd8;color:#6d1a1c}
+.tabs{display:flex;gap:8px;margin:18px 0;flex-wrap:wrap}
+.tabs button{border:1.5px solid var(--green);background:transparent;color:var(--green);border-radius:999px;padding:10px 22px;font-weight:800;min-height:46px}
+.tabs button[aria-selected="true"]{background:var(--green);color:var(--cream)}
+.bar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+.bar p{margin:0;color:var(--mute);font-size:15px}
+.card{background:#fff;border-radius:18px;margin-bottom:14px;overflow:hidden}
+.card>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:14px;padding:14px 18px;font-weight:800;font-size:19px;min-height:60px}
+.card>summary::-webkit-details-marker{display:none}
+.card>summary .n{flex:0 0 auto;width:34px;height:34px;border-radius:50%;background:var(--cream2);display:grid;place-items:center;font-size:15px}
+.card>summary .t{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.card>summary .chip{font-size:13px;font-weight:700;background:var(--gold);border-radius:999px;padding:2px 12px}
+.card>summary img{width:52px;height:40px;object-fit:cover;border-radius:8px}
+.body{padding:6px 18px 20px;display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px 18px}
+.f{display:flex;flex-direction:column;gap:6px;min-width:0}
+.f.wide{grid-column:1/-1}
+.f label{font-weight:700;font-size:15px}
+.f input,.f textarea,.f select{font:inherit;font-size:16px;padding:10px 12px;border:1.5px solid var(--line);border-radius:12px;background:#fff;color:var(--ink);width:100%;min-height:46px}
+.f textarea{min-height:110px;resize:vertical;line-height:1.7}
+.f textarea.tall{min-height:260px}
+.f input[dir="ltr"]{text-align:left}
+.imgrow{display:flex;gap:12px;align-items:flex-start;flex-wrap:wrap}
+.imgrow img{width:120px;height:92px;object-fit:cover;border-radius:12px;background:var(--cream2)}
+.imgrow .noimg{width:120px;height:92px;border-radius:12px;background:var(--cream2);display:grid;place-items:center;font-size:13px;color:var(--mute)}
+.imgrow>div{flex:1 1 200px;display:flex;flex-direction:column;gap:8px;min-width:0}
+.swatch{display:inline-block;width:14px;height:14px;border-radius:50%;vertical-align:-2px;border:1px solid rgba(0,0,0,.2)}
+.actions{grid-column:1/-1;display:flex;gap:10px;flex-wrap:wrap;align-items:center;border-top:1px solid var(--line);padding-top:14px}
+.actions .sp{flex:1 1 auto}
+.sm{border:1.5px solid var(--green);background:transparent;color:var(--green);border-radius:999px;padding:8px 16px;font-weight:700;min-height:44px}
+.sm.danger{border-color:var(--red);color:var(--red)}
+.sm.danger.sure{background:var(--red);color:#fff}
+.sm:disabled,.btn:disabled{opacity:.45;cursor:default}
+.msg{font-weight:700;font-size:15px}
+.msg.ok{color:var(--green2)}.msg.err{color:var(--red)}
+.hint{color:var(--mute);font-size:14px}
+
+.tabs .cnt{display:inline-block;min-width:22px;padding:0 6px;margin-inline-start:6px;border-radius:999px;background:var(--gold);color:var(--ink);font-size:13px;line-height:22px;text-align:center}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:14px;margin-bottom:14px}
+.kpi{background:#fff;border-radius:18px;padding:18px 20px}
+.kpi small{display:block;color:var(--mute);font-size:14px;font-weight:700}
+.kpi b{font-family:"Bahnschrift",sans-serif;font-size:42px;line-height:1.2;font-weight:600;color:var(--green)}
+.panel{background:#fff;border-radius:18px;padding:20px;margin-bottom:14px}
+.panel h2{margin:0 0 14px;font-size:19px;font-weight:800}
+.days{display:flex;align-items:flex-end;gap:6px;height:190px;direction:ltr}
+.day{flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:4px;height:100%}
+.day i{display:block;width:100%;max-width:38px;background:var(--green);border-radius:6px 6px 0 0;min-height:2px}
+.day span{font-size:12px;color:var(--mute);font-family:"Bahnschrift",sans-serif}
+.day em{font-style:normal;font-size:13px;font-weight:700;font-family:"Bahnschrift",sans-serif}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px}
+.hb{display:grid;grid-template-columns:minmax(90px,38%) 1fr 40px;gap:10px;align-items:center;margin-bottom:9px;font-size:15px}
+.hb .l{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:700}
+.hb .b{height:12px;border-radius:6px;background:var(--cream2);overflow:hidden}
+.hb .b i{display:block;height:100%;background:var(--green);border-radius:6px}
+.hb .v{font-family:"Bahnschrift",sans-serif;font-weight:600;text-align:end}
+.secrow{display:flex;align-items:center;gap:14px;background:#fff;border-radius:18px;padding:14px 20px;margin-bottom:10px;min-height:64px;cursor:pointer}
+.secrow input{position:absolute;opacity:0;width:1px;height:1px}
+.secrow .sw{flex:0 0 auto;width:52px;height:30px;border-radius:999px;background:var(--green);position:relative;transition:background .25s}
+.secrow .sw::after{content:"";position:absolute;top:3px;inset-inline-start:3px;width:24px;height:24px;border-radius:50%;background:#fff;transition:inset-inline-start .25s}
+.secrow input:not(:checked)+.sw{background:#b9b3a3}
+.secrow input:not(:checked)+.sw::after{inset-inline-start:25px}
+.secrow input:focus-visible+.sw{outline:2.5px solid var(--gold);outline-offset:3px}
+.secrow b{flex:1 1 auto;font-size:18px}
+.secrow.off b{color:var(--mute)}
+.secrow .chip2{font-size:13px;font-weight:700;border-radius:999px;padding:3px 14px;background:var(--cream2)}
+.secrow.off .chip2{background:#f6dcd8;color:#6d1a1c}
+.lead{background:#fff;border-radius:18px;padding:18px 20px;margin-bottom:14px;display:flex;flex-direction:column;gap:6px}
+.lead.done{opacity:.62}
+.lead .who{display:flex;flex-wrap:wrap;gap:6px 16px;align-items:baseline}
+.lead .who b{font-size:20px}
+.lead .who a{text-decoration:underline;font-weight:700}
+.lead p{margin:0;white-space:pre-wrap}
+.lead .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:6px}
+</style>
+</head>
+<body>
+<div class="top"><div class="wrap"><h1>أوتو · لوحة التحكم</h1><a href="index.html#top">رجوع للموقع</a></div></div>
+<main class="wrap" style="padding-bottom:80px">
+  <div id="status" role="status">جاري الاتصال بالمحتوى…</div>
+  <div class="tabs" role="tablist" id="tabs"></div>
+  <div class="bar"><p id="help"></p><button class="btn" id="add" type="button" hidden>+ إضافة</button></div>
+  <div id="list"></div>
+</main>
+
+<script src="defaults.js"></script>
+<script>
+const O = window.OTTO;
+const $ = s => document.querySelector(s);
+function h(tag, props, ...kids) {
+  const e = document.createElement(tag);
+  for (const k in (props || {})) {
+    const v = props[k];
+    if (v == null || v === false) continue;
+    if (k === 'class') e.className = v; else if (k === 'text') e.textContent = v; else if (k === 'value') e.value = v;
+    else if (k.startsWith('on')) e.addEventListener(k.slice(2), v); else if (v === true) e.setAttribute(k, ''); else e.setAttribute(k, v);
+  }
+  for (const c of kids.flat()) if (c != null && c !== false) e.append(c.nodeType ? c : document.createTextNode(String(c)));
+  return e;
+}
+const safeImg = v => typeof v === 'string' && (/^img\/[\w.-]+$/.test(v) || /^\/_blob\/[\w-]+$/.test(v) || /^https:\/\/firebasestorage\.googleapis\.com\/v0\/b\/[\w.-]+\/o\/site%2F[\w.-]+\?alt=media$/.test(v)) ? v : '';
+
+// field kinds: text, ltr (latin text), url, area, tall, image, theme, sym, char
+const SCHEMA = {
+  slides: { label: 'السلايدر', help: 'الحقول الإنجليزية تظهر لما الزائر يحوّل الموقع للإنجليزي، وإذا تركتها فاضية يظهر النص العربي. شرائح الصفحة الأولى. الزر يظهر فقط إذا كتبت نص الزر ورابط يبدأ بـ https://. اتركهما فاضيين لشريحة بدون رابط.', titleKey: 'title', imgKey: 'img',
+    fields: [['title', 'العنوان', 'text'], ['title_en', 'العنوان بالإنجليزي', 'ltr'], ['kicker', 'سطر صغير فوق العنوان (اختياري)', 'text'], ['text', 'النص', 'area'], ['text_en', 'النص بالإنجليزي', 'area-en'], ['cta', 'نص الزر (اختياري)', 'text'], ['cta_en', 'نص الزر بالإنجليزي', 'ltr'], ['link', 'رابط الزر (اختياري)', 'url'], ['cta2', 'نص الزر الثاني (اختياري)', 'text'], ['cta2_en', 'نص الزر الثاني بالإنجليزي', 'ltr'], ['link2', 'رابط الزر الثاني: https:// أو قسم من الصفحة مثل #visit', 'url2'], ['img', 'الصورة', 'image'], ['theme', 'لون الشريحة', 'theme'], ['sym', 'الوردة', 'sym'], ['char', 'الشخصية', 'char']] },
+  crops: { label: 'المحاصيل', help: 'كل محصول يظهر كتبويب في قسم ORIGINS. إذا رفعت صورة المزرعة تصير هي الخلفية والكيس يصغر في الزاوية.', titleKey: 'ar', imgKey: 'bag',
+    fields: [['ar', 'اسم المحصول بالعربي', 'text'], ['en', 'الاسم بالإنجليزي', 'ltr'], ['tier', 'الفئة (مثل THE ORIGINS)', 'ltr'], ['tag', 'البلد · المنطقة بالإنجليزي', 'ltr'], ['story', 'قصة المحصول وتعريفه', 'area'], ['story_en', 'القصة بالإنجليزي', 'area-en'], ['farm', 'المزرعة والمزارع (اختياري)', 'area'], ['farm_en', 'المزرعة والمزارع بالإنجليزي', 'area-en'], ['region', 'المنطقة', 'text'], ['region_en', 'المنطقة بالإنجليزي', 'ltr'], ['variety', 'السلالة', 'text'], ['variety_en', 'السلالة بالإنجليزي', 'ltr'], ['process', 'المعالجة', 'text'], ['process_en', 'المعالجة بالإنجليزي', 'ltr'], ['altitude', 'الارتفاع', 'text'], ['altitude_en', 'الارتفاع بالإنجليزي', 'ltr'], ['notes', 'الإيحاءات', 'text'], ['notes_en', 'الإيحاءات بالإنجليزي', 'ltr'], ['taste', 'وصف الطعم', 'text'], ['taste_en', 'وصف الطعم بالإنجليزي', 'ltr'], ['bag', 'صورة الكيس', 'image'], ['farmImg', 'صورة من المزرعة', 'image'], ['recipeHot', 'رابط وصفة xBloom الساخنة (اختياري)', 'url'], ['recipeIced', 'رابط وصفة xBloom الباردة (اختياري)', 'url'], ['theme', 'لون البطاقة', 'theme'], ['sym', 'وردة البلد', 'sym']] },
+  programs: { label: 'برامج المكان', help: 'البنود اللي تظهر في قسم "المكان" (ليالي أوتو، الدورات…). كل بند له صفحة تفاصيل. اختر "قريباً" أو "متاح"، والزر يظهر في صفحة البند لما يكون متاح وله رابط.', titleKey: 'title', imgKey: 'img',
+    fields: [['title', 'الاسم', 'text'], ['title_en', 'الاسم بالإنجليزي', 'ltr'], ['status', 'الحالة', 'status'], ['text', 'سطر مختصر يظهر في الصفحة الرئيسية', 'area'], ['text_en', 'السطر المختصر بالإنجليزي', 'area-en'], ['body', 'تفاصيل الصفحة (افصل الفقرات بسطر فاضي)', 'tall'], ['body_en', 'التفاصيل بالإنجليزي', 'tall-en'], ['img', 'صورة الصفحة (اختياري)', 'image'], ['cta', 'نص الزر (اختياري، مثل: احجز الحين)', 'text'], ['cta_en', 'نص الزر بالإنجليزي', 'ltr'], ['link', 'رابط الزر (اختياري)', 'url']] },
+  insta: { label: 'منشورات انستقرام', help: 'الموقع ما يسحب المنشورات من انستقرام تلقائياً. ارفع صورة كل منشور تبيه يظهر وحط رابطه، وأول 8 تظهر في قسم "تابعنا".', titleKey: 'caption', imgKey: 'img',
+    fields: [['img', 'صورة المنشور', 'image'], ['link', 'رابط المنشور على انستقرام', 'url'], ['caption', 'وصف قصير (اختياري)', 'text'], ['caption_en', 'الوصف بالإنجليزي', 'ltr']] },
+  posts: { label: 'المقالات', help: 'مقالات المدونة. افصل بين الفقرات بسطر فاضي.', titleKey: 'title', imgKey: 'img',
+    fields: [['title', 'عنوان المقال', 'text'], ['title_en', 'العنوان بالإنجليزي', 'ltr'], ['tag', 'التصنيف', 'text'], ['tag_en', 'التصنيف بالإنجليزي', 'ltr'], ['date', 'التاريخ (اختياري)', 'text'], ['excerpt', 'مقتطف قصير', 'area'], ['excerpt_en', 'المقتطف بالإنجليزي', 'area-en'], ['body', 'نص المقال', 'tall'], ['body_en', 'نص المقال بالإنجليزي', 'tall-en'], ['img', 'صورة المقال', 'image']] }
+};
+const BLANK = { slides: { theme: 'green', sym: 'col', char: '' }, crops: { theme: 'laurel', sym: 'eth' }, posts: {}, programs: { status: 'soon' }, insta: {} };
+
+// state lives here; survives a new version of the page through claude.hot
+const TABS = [['dash', 'المؤشرات'], ['slides', 'السلايدر'], ['crops', 'المحاصيل'], ['posts', 'المقالات'], ['programs', 'برامج المكان'], ['insta', 'منشورات انستقرام'], ['social', 'حسابات السوشل'], ['leads', 'رسائل المقاهي'], ['subs', 'المشتركين'], ['secs', 'الأقسام']];
+let hiddenSecs = null;
+const SECS = [['slider', 'السلايدر الرئيسي'], ['slogan', 'سطر FEEL THE ORIGIN المتحرك'], ['origins', 'المحاصيل (ORIGINS)'], ['people', 'المكان (PEOPLE)'], ['delivery', 'التوصيل والاستلام'], ['gooddays', 'قهوة اليوم والولاء (GOOD DAYS)'], ['blog', 'المدونة'], ['social', 'تابعنا (السوشل وانستقرام)'], ['visit', 'حياك عندنا (الموقع والتقييم)'], ['b2b', 'عندك مقهى؟']];
+let subs = null, subsNote = '';
+let leads = null, visits = null, visitsNote = '';
+let S = { tab: 'dash', drafts: {}, open: [], fresh: { slides: [], crops: [], posts: [], programs: [], insta: [] } };
+let db = null, assets = null, canWrite = true, seeded = null;
+const items = { slides: null, crops: null, posts: null, programs: null, insta: null };   // null = not answered yet
+const pending = {};                                          // collections with a newer snapshot waiting behind unsaved edits
+const notices = {};                                          // per-item message after save
+const key = (col, id) => col + '/' + id;
+const byOrder = (a, b) => (Number(a.data.order) || 0) - (Number(b.data.order) || 0);
+
+// ---------- dashboard ----------
+const SEC = { origins: 'المحاصيل', people: 'المكان', delivery: 'التوصيل والاستلام', gooddays: 'قهوة اليوم والولاء', blog: 'المدونة', visit: 'تعال زورنا', b2b: 'قسم المقاهي' };
+const CLK = { program: 'صفحات برامج المكان', instagram: 'انستقرام', x: 'إكس', tiktok: 'تيك توك', snapchat: 'سناب شات', menu: 'زر المنيو', loyalty: 'بطاقة الولاء', contact: 'تواصل المقاهي', jahez: 'جاهز', chefz: 'ذا شيفز', nugttah: 'نقطة (استلام السيارة)', map: 'قوقل ماب', recipe: 'وصفات xBloom', blog: 'كل المقالات' };
+async function loadVisits() {
+  if (!db) return;
+  try { const snap = await db.collection('visits').orderBy('at', 'desc').limit(1000).get(); visits = snap.docs.map(d => d.data()); visitsNote = ''; }
+  catch (e) { visits = visits || []; visitsNote = 'ما قدرنا نقرأ الزيارات الآن.'; }
+  if (S.tab === 'dash') render();
+}
+function tally(list, field, labels) {
+  const m = {};
+  for (const v of list) { const o = v && v[field]; if (o && typeof o === 'object') for (const k in o) { const n = o[k] === true ? 1 : Number(o[k]) || 0; if (n > 0) m[k] = (m[k] || 0) + n; } }
+  return Object.entries(m).map(([k, n]) => [(labels && labels[k]) || k, n]).sort((a, b) => b[1] - a[1]).slice(0, 8);
+}
+function bars(title, rows) {
+  const max = Math.max(1, ...rows.map(r => r[1]));
+  return h('div', { class: 'panel' }, h('h2', { text: title }),
+    rows.length ? rows.map(([l, n]) => { const fill = h('i'); fill.style.width = Math.round(n / max * 100) + '%'; return h('div', { class: 'hb' }, h('span', { class: 'l', title: l, text: l }), h('span', { class: 'b' }, fill), h('span', { class: 'v', text: String(n) })); }) : h('p', { class: 'hint', text: 'ما فيه بيانات للحين.' }));
+}
+function renderDash() {
+  $('#add').hidden = true;
+  $('#help').textContent = 'ملخص الزيارات والتفاعل. الأرقام تنحسب فقط لمن يفتح الموقع بحساب له صلاحية مشاركة على هذا النموذج، وزوار الرابط العام ما ينحسبون هنا.';
+  const box = $('#list');
+  if (!db) { box.replaceChildren(); return; }
+  if (visits === null) { box.replaceChildren(h('p', { class: 'hint', text: 'جاري تحميل الأرقام…' })); return; }
+  const V = visits, today = new Date().toISOString().slice(0, 10);
+  const days = []; for (let i = 13; i >= 0; i--) { const d = new Date(Date.now() - i * 864e5).toISOString().slice(0, 10); days.push([d, V.filter(v => v.day === d).length]); }
+  const week = days.slice(-7).reduce((a, d) => a + d[1], 0), maxDay = Math.max(1, ...days.map(d => d[1]));
+  const mob = V.filter(v => v.device === 'mobile').length;
+  const kpi = (l, n) => h('div', { class: 'kpi' }, h('small', { text: l }), h('b', { text: String(n) }));
+  box.replaceChildren(
+    h('div', { class: 'kpis' }, kpi('زيارات اليوم', V.filter(v => v.day === today).length), kpi('آخر 7 أيام', week), kpi('كل الزيارات المسجّلة', V.length), kpi('رسائل المقاهي', leads ? leads.length : 0), kpi('مشتركين المدونة', subs ? subs.length : 0)),
+    h('div', { class: 'panel' }, h('h2', { text: 'الزيارات في آخر 14 يوم' }),
+      h('div', { class: 'days', role: 'img', 'aria-label': 'عدد الزيارات لكل يوم في آخر 14 يوم' }, days.map(([d, n]) => { const bar = h('i'); bar.style.height = Math.round(n / maxDay * 78) + '%'; return h('div', { class: 'day' }, h('em', { text: n ? String(n) : '' }), bar, h('span', { text: d.slice(8) + '/' + d.slice(5, 7) })); }))),
+    h('div', { class: 'cols' },
+      bars('الأقسام اللي وصل لها الزوار', tally(V, 'sections', SEC)),
+      bars('ضغطات الأزرار', tally(V, 'clicks', CLK)),
+      bars('أكثر المحاصيل فتحاً', tally(V, 'crops')),
+      bars('أكثر المقالات قراءة', tally(V, 'posts')),
+      bars('ضغطات أزرار السلايدر', tally(V, 'slides')),
+      bars('الأجهزة', V.length ? [['جوال', mob], ['كمبيوتر', V.length - mob]] : [])),
+    h('div', { class: 'bar' }, h('p', { class: 'hint', text: visitsNote }), h('button', { class: 'sm', type: 'button', onclick: () => { visits = null; render(); loadVisits(); } }, 'تحديث الأرقام')));
+}
+// ---------- social account links ----------
+const SOCIALS = [['instagram', 'انستقرام'], ['x', 'إكس (تويتر)'], ['tiktok', 'تيك توك'], ['snapchat', 'سناب شات']];
+let social = null, socialDraft = null, socialNote = null;
+function renderSocialTab() {
+  $('#add').hidden = true;
+  $('#help').textContent = 'روابط حسابات أوتو. اللي تتركه فاضي ما يظهر. الروابط تظهر في قسم "تابعنا" وفي أسفل الموقع.';
+  const box = $('#list');
+  if (!db) { box.replaceChildren(); return; }
+  if (social === null) { box.replaceChildren(h('p', { class: 'hint', text: 'جاري التحميل…' })); return; }
+  const cur = socialDraft || social;
+  box.replaceChildren(h('div', { class: 'card' }, h('div', { class: 'body', style: 'padding-top:18px' },
+    SOCIALS.map(([k, label]) => h('div', { class: 'f wide' }, h('label', { for: 'soc-' + k, text: label }), h('input', { id: 'soc-' + k, type: 'text', dir: 'ltr', inputmode: 'url', placeholder: 'https://', value: cur[k] || '', oninput: e => { socialDraft = Object.assign({}, socialDraft || social); socialDraft[k] = e.target.value; const b = document.getElementById('soc-save'); if (b) b.disabled = false; } }))),
+    h('div', { class: 'actions' },
+      h('button', { class: 'btn', id: 'soc-save', type: 'button', disabled: !socialDraft || !canWrite, onclick: async () => {
+        const data = {}; for (const [k] of SOCIALS) { const v = String((socialDraft || social)[k] || '').trim(); if (v && !/^https:\/\//.test(v)) { socialNote = { text: 'كل رابط لازم يبدأ بـ https://' }; render(); return; } if (v) data[k] = v; }
+        try { await db.doc('config/social').set(data); socialDraft = null; socialNote = { ok: true, text: 'انحفظ ويظهر في الموقع.' }; }
+        catch (e) { socialNote = { text: (e && e.code === 'invalid_argument') ? 'ما انحفظ: حسابك ما له صلاحية تعديل.' : 'ما انحفظ، جرّب مرة ثانية.' }; }
+        render(); } }, 'حفظ'),
+      socialNote ? h('span', { class: 'msg ' + (socialNote.ok ? 'ok' : 'err'), role: 'status', text: socialNote.text }) : null))));
+}
+// ---------- show / hide sections ----------
+let secsNote = null;
+function renderSecs() {
+  $('#add').hidden = true;
+  $('#help').textContent = 'شغّل أو اخفِ أي قسم من الصفحة الرئيسية. القسم المخفي يختفي هو وروابطه من القائمة، ومحتواه يبقى محفوظ وترجّعه متى ما بغيت.';
+  const box = $('#list');
+  if (!db) { box.replaceChildren(); return; }
+  if (hiddenSecs === null) { box.replaceChildren(h('p', { class: 'hint', text: 'جاري التحميل…' })); return; }
+  box.replaceChildren(...SECS.map(([k, label]) => {
+    const off = hiddenSecs[k] === true, id = 'sec-' + k;
+    const cb = h('input', { type: 'checkbox', id, role: 'switch', disabled: !canWrite, onchange: async e => {
+      const next = Object.assign({}, hiddenSecs); if (e.target.checked) delete next[k]; else next[k] = true;
+      try { await db.doc('config/sections').set({ hidden: next }); secsNote = null; }
+      catch (err) { secsNote = (err && err.code === 'invalid_argument') ? 'ما انحفظ: حسابك ما له صلاحية تعديل.' : 'ما انحفظ، جرّب مرة ثانية.'; render(); }
+    } });
+    cb.checked = !off;
+    return h('label', { class: 'secrow' + (off ? ' off' : ''), for: id }, cb, h('span', { class: 'sw', 'aria-hidden': 'true' }), h('b', { text: label }), h('span', { class: 'chip2', text: off ? 'مخفي' : 'ظاهر' }));
+  }), ...(secsNote ? [h('p', { class: 'msg err', role: 'status', text: secsNote })] : []));
+}
+// ---------- blog subscribers ----------
+function renderSubs() {
+  $('#add').hidden = true;
+  $('#help').textContent = 'اللي اشتركوا في المدونة ببريدهم. الموقع ما يرسل لهم تلقائياً: انسخ القائمة وأرسل لهم من بريدكم لما ينزل مقال جديد.';
+  const box = $('#list');
+  if (!db) { box.replaceChildren(); return; }
+  if (subs === null) { box.replaceChildren(h('p', { class: 'hint', text: 'جاري تحميل المشتركين…' })); return; }
+  if (!subs.length) { box.replaceChildren(h('p', { class: 'hint', text: 'ما فيه مشتركين للحين.' })); return; }
+  const list = [...subs].sort((a, b) => String(b.data.at || '').localeCompare(String(a.data.at || '')));
+  const emails = [...new Set(list.map(x => String(x.data.email || '').slice(0, 120)).filter(Boolean))];
+  box.replaceChildren(
+    h('div', { class: 'bar' }, h('p', { text: emails.length + ' مشترك' }), h('span', null,
+      h('button', { class: 'sm', type: 'button', onclick: async e => { const b = e.currentTarget; try { await navigator.clipboard.writeText(emails.join(', ')); subsNote = 'انتسخت القائمة.'; } catch (err) { subsNote = 'ما قدرنا ننسخ تلقائياً. حدّد العناوين وانسخها يدوي.'; } render(); } }, 'نسخ كل العناوين'),
+      subsNote ? h('span', { class: 'msg ok', role: 'status', style: 'margin-inline-start:10px', text: subsNote }) : null)),
+    ...list.map(x => { const kk = 'subscribers/' + x.id, when = x.data.at ? new Date(x.data.at) : null;
+      return h('div', { class: 'lead', style: 'flex-direction:row;align-items:center;justify-content:space-between;flex-wrap:wrap' },
+        h('div', null, h('b', { class: 'en', style: 'font-size:18px', text: String(x.data.email || '').slice(0, 120) }), (when && !isNaN(when)) ? h('div', { class: 'hint', text: when.toLocaleString('ar-SA-u-nu-latn-ca-gregory', { dateStyle: 'medium', timeStyle: 'short' }) }) : null),
+        h('button', { class: 'sm danger', type: 'button', onclick: async e => { const btn = e.currentTarget; if (!sure[kk]) { sure[kk] = true; btn.classList.add('sure'); btn.textContent = 'متأكد؟ اضغط مرة ثانية'; setTimeout(() => { sure[kk] = false; if (btn.isConnected) { btn.classList.remove('sure'); btn.textContent = 'حذف'; } }, 4000); return; } sure[kk] = false; try { await db.doc(kk).delete(); } catch (err) { fail(kk, err); render(); } } }, 'حذف')); }));
+}
+// ---------- café messages ----------
+function renderLeads() {
+  $('#add').hidden = true;
+  $('#help').textContent = 'الرسائل اللي توصل من صفحة "للتواصل معنا". الأحدث أول.';
+  const box = $('#list');
+  if (!db) { box.replaceChildren(); return; }
+  if (leads === null) { box.replaceChildren(h('p', { class: 'hint', text: 'جاري تحميل الرسائل…' })); return; }
+  if (!leads.length) { box.replaceChildren(h('p', { class: 'hint', text: 'ما وصلت رسائل للحين.' })); return; }
+  const list = [...leads].sort((a, b) => String(b.data.at || '').localeCompare(String(a.data.at || '')));
+  box.replaceChildren(...list.map(l => {
+    const d = l.data, kk = 'leads/' + l.id, nt = notices[kk];
+    const when = d.at ? new Date(d.at) : null, tel = String(d.phone || '').replace(/[^\d+]/g, '');
+    return h('div', { class: 'lead' + (d.done ? ' done' : '') },
+      h('div', { class: 'who' }, h('b', { text: String(d.name || 'بدون اسم').slice(0, 80) }), d.cafe ? h('span', { text: String(d.cafe).slice(0, 80) }) : null, tel ? h('a', { class: 'en', href: 'tel:' + tel, text: String(d.phone).slice(0, 24) }) : null, !d.done ? h('span', { class: 'chip', style: 'font-size:13px;font-weight:700;background:var(--gold);border-radius:999px;padding:2px 12px', text: 'جديدة' }) : null),
+      h('p', { text: String(d.message || '').slice(0, 1500) }),
+      (when && !isNaN(when)) ? h('span', { class: 'hint', text: when.toLocaleString('ar-SA-u-nu-latn-ca-gregory', { dateStyle: 'medium', timeStyle: 'short' }) }) : null,
+      h('div', { class: 'row' },
+        h('button', { class: 'sm', type: 'button', onclick: async () => { try { await db.doc(kk).update({ done: !d.done }); } catch (e) { fail(kk, e); render(); } } }, d.done ? 'رجّعها جديدة' : 'تم التواصل'),
+        h('button', { class: 'sm danger', type: 'button', onclick: async e => { const btn = e.currentTarget; if (!sure[kk]) { sure[kk] = true; btn.classList.add('sure'); btn.textContent = 'متأكد؟ اضغط مرة ثانية للحذف'; setTimeout(() => { sure[kk] = false; if (btn.isConnected) { btn.classList.remove('sure'); btn.textContent = 'حذف'; } }, 4000); return; } sure[kk] = false; try { await db.doc(kk).delete(); } catch (err) { fail(kk, err); render(); } } }, 'حذف'),
+        nt ? h('span', { class: 'msg err', role: 'status', text: nt.text }) : null));
+  }));
+}
+
+const hasDrafts = col => Object.keys(S.drafts).some(k => k.startsWith(col + '/'));
+
+function listFor(col) {
+  const saved = items[col] || [];
+  const fresh = S.fresh[col].map(id => ({ id, data: Object.assign({ order: 9999 }, BLANK[col]), isNew: true }));
+  return [...saved].sort(byOrder).concat(fresh);
+}
+function valueOf(col, it, k) { const d = S.drafts[key(col, it.id)]; return (d && k in d) ? d[k] : (it.data[k] == null ? '' : it.data[k]); }
+function setDraft(col, it, k, v) { const kk = key(col, it.id); (S.drafts[kk] = S.drafts[kk] || {})[k] = v; markDirty(col, it); }
+function markDirty(col, it) { const b = document.getElementById('save-' + col + '-' + it.id); if (b) b.disabled = false; }
+
+function imageField(col, it, k, label) {
+  const cur = safeImg(valueOf(col, it, k));
+  const id = 'f-' + col + '-' + it.id + '-' + k;
+  const sel = h('select', { id, onchange: e => { setDraft(col, it, k, e.target.value); render(); } },
+    h('option', { value: '', text: 'بدون صورة' }),
+    Object.entries(O.IMAGES).map(([src, name]) => h('option', { value: src, text: name })),
+    (cur && !O.IMAGES[cur]) ? h('option', { value: cur, text: 'صورة مرفوعة' }) : null);
+  sel.value = cur;
+  const up = assets ? h('input', { type: 'file', accept: 'image/png,image/jpeg,image/webp', 'aria-label': 'ارفع ' + label, onchange: async e => {
+    const file = e.target.files[0]; if (!file) return;
+    notices[key(col, it.id)] = { text: 'جاري رفع الصورة…' }; render();
+    try { const r = await assets.upload(file); setDraft(col, it, k, (r.url && safeImg(r.url)) || ('/_blob/' + r.id)); notices[key(col, it.id)] = { ok: true, text: 'انرفعت الصورة. اضغط حفظ.' }; }
+    catch (err) { notices[key(col, it.id)] = { text: 'ما انرفعت الصورة: ' + ((err && err.message) || 'خطأ') }; }
+    render();
+  } }) : h('span', { class: 'hint', text: 'رفع الصور متاح للي عنده صلاحية تعديل.' });
+  return h('div', { class: 'f wide' }, h('label', { for: id, text: label }),
+    h('div', { class: 'imgrow' }, cur ? h('img', { src: cur, alt: '' }) : h('div', { class: 'noimg', text: 'بدون صورة' }), h('div', null, sel, up)));
+}
+function field(col, it, [k, label, kind]) {
+  const id = 'f-' + col + '-' + it.id + '-' + k, v = valueOf(col, it, k);
+  const on = e => setDraft(col, it, k, e.target.value);
+  if (kind === 'image') return imageField(col, it, k, label);
+  if (kind.startsWith('area') || kind.startsWith('tall')) return h('div', { class: 'f wide' }, h('label', { for: id, text: label }), h('textarea', { id, class: kind.startsWith('tall') ? 'tall' : '', dir: kind.endsWith('-en') ? 'ltr' : null, oninput: on, value: v }));
+  if (kind === 'theme' || kind === 'sym' || kind === 'char' || kind === 'status') {
+    const opts = kind === 'status' ? [['soon', 'قريباً'], ['open', 'متاح']] : kind === 'theme' ? Object.entries(O.THEMES).map(([n, t]) => [n, t.label]) : Object.entries(kind === 'sym' ? O.SYMS : O.CHARS);
+    const sel = h('select', { id, onchange: on }, opts.map(([n, l]) => h('option', { value: n, text: l })));
+    sel.value = v;
+    return h('div', { class: 'f' }, h('label', { for: id, text: label }), sel);
+  }
+  return h('div', { class: 'f' + ((kind === 'url' || kind === 'url2') ? ' wide' : '') }, h('label', { for: id, text: label }),
+    h('input', { id, type: 'text', dir: (kind === 'ltr' || kind === 'url' || kind === 'url2') ? 'ltr' : null, placeholder: kind === 'url' ? 'https://' : (kind === 'url2' ? '#visit' : null), inputmode: kind === 'url' ? 'url' : null, oninput: on, value: v }));
+}
+
+async function save(col, it) {
+  const kk = key(col, it.id), data = Object.assign({}, it.data, S.drafts[kk] || {});
+  for (const k in data) if (typeof data[k] === 'string') data[k] = data[k].trim();
+  delete data.id;
+  for (const [k, , kind] of SCHEMA[col].fields) if (kind === 'url2' && data[k] && !/^(https:\/\/|#[\w-]+$)/.test(data[k])) { notices[kk] = { text: 'رابط الزر الثاني لازم يبدأ بـ https:// أو يكون قسم مثل #visit' }; render(); return; }
+  for (const [k, , kind] of SCHEMA[col].fields) if (kind === 'url' && data[k] && !/^https:\/\//.test(data[k])) { notices[kk] = { text: 'الرابط لازم يبدأ بـ https://' }; render(); return; }
+  const list = listFor(col);
+  if (it.isNew) data.order = Math.max(0, ...(items[col] || []).map(x => Number(x.data.order) || 0)) + 1;
+  try {
+    const ref = it.isNew ? db.collection(col).doc() : db.doc(col + '/' + it.id);
+    await ref.set(data);
+    if (seeded === false) { await db.doc('config/site').set({ seeded: true }); }
+    delete S.drafts[kk];
+    if (it.isNew) { S.fresh[col] = S.fresh[col].filter(x => x !== it.id); S.open = S.open.filter(x => x !== kk).concat(key(col, ref.id)); notices[key(col, ref.id)] = { ok: true, text: 'انحفظ ويظهر في الموقع.' }; }
+    else notices[kk] = { ok: true, text: 'انحفظ ويظهر في الموقع.' };
+    flush(col);
+  } catch (e) { fail(kk, e); }
+  render();
+}
+function fail(kk, e) {
+  if (e && e.code === 'invalid_argument') { canWrite = false; notices[kk] = { text: 'ما انحفظ: حسابك ما له صلاحية تعديل على هذا الموقع.' }; }
+  else notices[kk] = { text: 'ما انحفظ: ' + ((e && e.message) || 'خطأ غير معروف') + ' — جرّب مرة ثانية.' };
+}
+const sure = {};
+async function remove(col, it, btn) {
+  const kk = key(col, it.id);
+  if (!sure[kk]) { sure[kk] = true; btn.classList.add('sure'); btn.textContent = 'متأكد؟ اضغط مرة ثانية للحذف'; setTimeout(() => { sure[kk] = false; if (btn.isConnected) { btn.classList.remove('sure'); btn.textContent = 'حذف'; } }, 4000); return; }
+  sure[kk] = false;
+  if (it.isNew) { S.fresh[col] = S.fresh[col].filter(x => x !== it.id); delete S.drafts[kk]; render(); return; }
+  try { await db.doc(col + '/' + it.id).delete(); if (seeded === false) await db.doc('config/site').set({ seeded: true }); delete S.drafts[kk]; flush(col); } catch (e) { fail(kk, e); }
+  render();
+}
+async function move(col, it, dir) {
+  const list = (items[col] || []).slice().sort(byOrder), i = list.findIndex(x => x.id === it.id), j = i + dir;
+  if (i < 0 || j < 0 || j >= list.length) return;
+  [list[i], list[j]] = [list[j], list[i]];
+  try { for (let n = 0; n < list.length; n++) if (Number(list[n].data.order) !== n + 1) await db.doc(col + '/' + list[n].id).update({ order: n + 1 }); }
+  catch (e) { fail(key(col, it.id), e); render(); }
+}
+function flush(col) { if (pending[col] && !hasDrafts(col)) { items[col] = pending[col]; delete pending[col]; } }
+
+function render() {
+  const col = S.tab, sc = SCHEMA[col] || {};
+  // keep the caret where it is when a redraw happens while typing
+  const act = document.activeElement, actId = act && act.id, sel = act && act.selectionStart;
+  const fresh = (leads || []).filter(l => !l.data.done).length;
+  $('#tabs').replaceChildren(...TABS.map(([c, label]) => h('button', { type: 'button', role: 'tab', 'aria-selected': c === col ? 'true' : 'false', onclick: () => { S.tab = c; if (c === 'dash') loadVisits(); render(); } }, label, (c === 'leads' && fresh) ? h('span', { class: 'cnt', text: String(fresh) }) : null)));
+  if (col === 'dash') return renderDash();
+  if (col === 'leads') return renderLeads();
+  if (col === 'subs') return renderSubs();
+  if (col === 'secs') return renderSecs();
+  if (col === 'social') return renderSocialTab();
+  $('#help').textContent = sc.help;
+  const ready = db && items[col] !== null;
+  $('#add').hidden = !ready;
+  const box = $('#list');
+  if (!db) { box.replaceChildren(); return; }
+  if (!ready) { box.replaceChildren(h('p', { class: 'hint', text: 'جاري تحميل المحتوى…' })); return; }
+  const list = listFor(col), savedCount = (items[col] || []).length;
+  const kids = [];
+  if (seeded === false && !savedCount) kids.push(h('div', { class: 'card', style: 'padding:18px' }, h('p', { style: 'margin:0 0 12px', text: 'قاعدة المحتوى فاضية والموقع يعرض المحتوى المبدئي. حمّله هنا عشان تقدر تعدّل عليه.' }), h('button', { class: 'btn', type: 'button', onclick: seedAll }, 'حمّل المحتوى المبدئي')));
+  if (pending[col]) kids.push(h('p', { class: 'hint', text: 'فيه تحديث جديد على هذا القسم. يظهر بعد ما تحفظ تعديلاتك.' }));
+  list.forEach((it, idx) => {
+    const kk = key(col, it.id), dirty = !!S.drafts[kk] || it.isNew, nt = notices[kk], thumb = safeImg(valueOf(col, it, sc.imgKey));
+    const title = valueOf(col, it, sc.titleKey) || 'بدون عنوان';
+    const card = h('details', { class: 'card', open: S.open.includes(kk) || it.isNew, ontoggle: e => { const o = e.target.open; S.open = S.open.filter(x => x !== kk); if (o) S.open.push(kk); } },
+      h('summary', null, h('span', { class: 'n', text: it.isNew ? '+' : String(idx + 1) }), thumb ? h('img', { src: thumb, alt: '' }) : null, h('span', { class: 't', text: title }), it.isNew ? h('span', { class: 'chip', text: 'جديد، ما انحفظ' }) : (S.drafts[kk] ? h('span', { class: 'chip', text: 'تعديلات ما انحفظت' }) : null)),
+      h('div', { class: 'body' }, sc.fields.map(f => field(col, it, f)),
+        h('div', { class: 'actions' },
+          h('button', { class: 'btn', type: 'button', id: 'save-' + col + '-' + it.id, disabled: !dirty || !canWrite, onclick: () => save(col, it) }, 'حفظ'),
+          !it.isNew && h('button', { class: 'sm', type: 'button', disabled: idx === 0 || !canWrite, onclick: () => move(col, it, -1) }, '↑ قدّم'),
+          !it.isNew && h('button', { class: 'sm', type: 'button', disabled: idx >= savedCount - 1 || !canWrite, onclick: () => move(col, it, 1) }, '↓ أخّر'),
+          nt ? h('span', { class: 'msg ' + (nt.ok ? 'ok' : 'err'), role: 'status', text: nt.text }) : null,
+          h('span', { class: 'sp' }),
+          h('button', { class: 'sm danger', type: 'button', disabled: !canWrite && !it.isNew, onclick: e => remove(col, it, e.currentTarget) }, 'حذف'))));
+    kids.push(card);
+  });
+  if (!list.length && seeded !== false) kids.push(h('p', { class: 'hint', text: 'ما فيه عناصر. اضغط إضافة.' }));
+  box.replaceChildren(...kids);
+  if (actId) { const el = document.getElementById(actId); if (el) { el.focus(); try { if (sel != null) el.setSelectionRange(sel, sel); } catch (e) {} } }
+}
+$('#add').addEventListener('click', () => { const id = 'new' + Date.now().toString(36); S.fresh[S.tab].push(id); render(); const c = $('#list').lastElementChild; if (c) c.scrollIntoView({ block: 'center' }); });
+
+async function seedAll() {
+  try {
+    for (const col of ['slides', 'crops', 'posts', 'programs']) for (const d of O.defaults[col]) { const data = Object.assign({}, d); delete data.id; await db.doc(col + '/' + d.id).set(data); }
+    if (O.defaults.social && social && !Object.keys(social).length) await db.doc('config/social').set(Object.assign({}, O.defaults.social));
+    await db.doc('config/site').set({ seeded: true });
+  } catch (e) { setStatus(e && e.code === 'invalid_argument' ? 'حسابك ما له صلاحية تعديل على هذا الموقع.' : 'ما انحمّل المحتوى، جرّب مرة ثانية.', true); }
+}
+function setStatus(t, bad) { const s = $('#status'); s.textContent = t; s.classList.toggle('bad', !!bad); s.hidden = !t; }
+
+async function start(saved) {
+  if (saved && saved.tab && TABS.some(t => t[0] === saved.tab)) S = Object.assign(S, { tab: saved.tab, drafts: saved.drafts || {}, open: saved.open || [], fresh: Object.assign({ slides: [], crops: [], posts: [], programs: [], insta: [] }, saved.fresh || {}) });
+  if (window.claude && window.claude.hot && window.claude.hot.snapshot) window.claude.hot.snapshot(() => ({ tab: S.tab, drafts: S.drafts, open: S.open, fresh: S.fresh }));
+  render();
+  const use = n => (window.claude && window.claude.use) ? window.claude.use(n) : Promise.resolve(null);
+  const slow = setTimeout(() => setStatus('المحتوى ما وصل للحين. تأكد من الاتصال، والصفحة بتكمل المحاولة لحالها.', true), 10000);
+  db = await use('db');
+  if (!db) { clearTimeout(slow); setStatus('لوحة التحكم تشتغل بس لما تفتح الموقع من حسابك في Claude وعندك صلاحية تعديل عليه.', true); render(); return; }
+  use('assets').then(a => { assets = a; render(); });
+  db.collection('leads').onSnapshot(snap => { if (snap.metadata.fromCache && snap.empty && leads === null) return; leads = snap.docs.map(d => ({ id: d.id, data: Object.assign({}, d.data()) })); if (S.tab === 'leads' || S.tab === 'dash') render(); else if (!Object.keys(S.drafts).length) render(); }, () => { leads = leads || []; });
+  db.collection('subscribers').onSnapshot(snap => { if (snap.metadata.fromCache && snap.empty && subs === null) return; subs = snap.docs.map(d => ({ id: d.id, data: Object.assign({}, d.data()) })); if (S.tab === 'subs' || S.tab === 'dash') render(); }, () => { subs = subs || []; });
+  db.doc('config/social').onSnapshot(s => { if (s.metadata.fromCache && !s.exists && social === null) return; social = s.exists ? Object.assign({}, s.data()) : {}; if (S.tab === 'social' && !socialDraft) render(); }, () => { social = social || {}; });
+  db.doc('config/sections').onSnapshot(s => { if (s.metadata.fromCache && !s.exists && hiddenSecs === null) return; const d = s.exists ? s.data() : null; hiddenSecs = (d && d.hidden && typeof d.hidden === 'object') ? Object.assign({}, d.hidden) : {}; if (S.tab === 'secs') render(); }, () => { hiddenSecs = hiddenSecs || {}; });
+  loadVisits();
+  let answered = 0;
+  const done = () => { if (++answered >= 5) { clearTimeout(slow); setStatus('متصل. أي حفظ يظهر في الموقع مباشرة.'); } };
+  db.doc('config/site').onSnapshot(s => { if (!s.metadata.fromCache || s.exists) { seeded = s.exists; render(); } }, () => {});
+  for (const col of ['slides', 'crops', 'posts', 'programs', 'insta']) {
+    let first = true;
+    db.collection(col).onSnapshot(snap => {
+      if (snap.metadata.fromCache && snap.empty) return;
+      const next = snap.docs.map(d => ({ id: d.id, data: Object.assign({}, d.data()) }));
+      if (items[col] !== null && hasDrafts(col)) pending[col] = next; else { items[col] = next; delete pending[col]; }
+      if (first && !snap.metadata.fromCache) { first = false; done(); }
+      if (col === S.tab) render();
+    }, e => { clearTimeout(slow); setStatus('انقطع الاتصال بالمحتوى. حدّث الصفحة.', true); });
+  }
+}
+if (window.claude && window.claude.hot && window.claude.hot.ready) window.claude.hot.ready(start); else start((window.claude && window.claude.hot && window.claude.hot.data) || {});
+</script>
+</body>
+</html>

@@ -1,1 +1,17 @@
-{ "projects": { "default": "otto-test-59c80" } }
+{
+  "projects": {
+    "default": "otto-test-59c80"
+  },
+  "targets": {
+    "otto-test-59c80": {
+      "hosting": {
+        "app": [
+          "otto-test-59c80"
+        ],
+        "site": [
+          "otto-roastery-site"
+        ]
+      }
+    }
+  }
+}

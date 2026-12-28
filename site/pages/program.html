@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OTTO — المكان</title>
+<meta name="claude:search" content="A details page of the OTTO coffee website, in Arabic and English, for one of the things that happen in the café: OTTO Nights, courses, events or OTTO Moment occasion packages. Shows the description, a coming-soon label or a booking button, and the other programs. Program page, event details.">
+<link rel="stylesheet" href="shared.css">
+<link rel="stylesheet" href="blog.css">
+<style>
+/* One program of the space: big number, name, status, details, then the other programs as rows. */
+.prog{max-width:880px;margin:0 auto;padding:clamp(28px,5vw,64px) clamp(18px,4.4vw,32px) 0}
+.prog .num{font-family:"Bahnschrift",sans-serif;font-weight:600;letter-spacing:.2em;color:var(--gold);font-size:18px}
+.prog h1{margin:8px 0 14px;font-weight:800;font-size:clamp(44px,8vw,104px);line-height:1.08;color:var(--green)}
+.prog .cover{width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:28px;display:block;margin:24px 0 4px}
+.prog .sum{font-size:22px;color:#3c4a43;margin:0}
+.prog .body p{font-size:20px;line-height:2.05;margin:20px 0 0}
+.soonbox{display:flex;align-items:center;gap:14px;background:#fff;border-radius:20px;padding:18px 22px;margin-top:28px;font-weight:700}
+.soonbox .sy{width:44px;height:44px;background:var(--gold)}
+.others{max-width:880px;margin:clamp(40px,6vw,72px) auto 0;padding:0 clamp(18px,4.4vw,32px)}
+.others a{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:20px 6px;border-top:1.5px solid var(--green);font-weight:800;font-size:24px;transition:padding .3s}
+.others a:last-child{border-bottom:1.5px solid var(--green)}
+.others a:hover{padding-inline:20px}
+.others small{font-size:13px;font-weight:700;padding:3px 14px;border-radius:999px;background:var(--cream2)}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><g id="ottologo"><path d="M96.24,226.28c-29.18,0-52.52-7.45-70.01-22.37C8.74,189,0,167.37,0,139.05s8.74-49.94,26.23-64.86c17.49-14.91,40.82-22.37,70.01-22.37s51.87,7.46,69.36,22.37c17.49,14.92,26.23,36.53,26.23,64.86s-8.75,49.95-26.23,64.86c-17.49,14.92-40.61,22.37-69.36,22.37ZM95.92,224.02c13.09,0,23.66-8.37,31.7-25.11,8.05-16.74,12.07-36.69,12.07-59.87s-4.02-42.81-12.07-59.55c-8.05-16.74-18.62-25.11-31.7-25.11s-23.66,8.37-31.7,25.11c-8.05,16.74-12.07,36.59-12.07,59.55s4.02,43.13,12.07,59.87c8.05,16.74,18.61,25.11,31.7,25.11Z"></path><path d="M253.31,225.96c-10.94,0-19.58-2.58-25.91-7.72-6.33-5.15-9.5-11.91-9.5-20.28v-111.05c0-9.01-.97-15.72-2.9-20.12-1.93-4.4-4.51-7.29-7.73-8.69-3.22-1.39-6.87-2.09-10.94-2.09h-4.51l1.29-3.22h2.9c14.59,0,28.59-4.51,42-13.52,13.41-9.01,22.37-22.1,26.88-39.27h3.22v52.79h32.83l-2.9,3.22h-29.93v138.73c0,10.3,4.4,15.77,13.2,16.42,3.43,0,6.33-.75,8.69-2.25,2.36-1.5,3.86-3.32,4.51-5.47l.32.64c-1.93,5.37-6.55,10.36-13.84,14.97-7.3,4.62-16.53,6.92-27.68,6.92Z"></path><path d="M378.52,225.96c-10.94,0-19.58-2.58-25.91-7.72-6.33-5.15-9.5-11.91-9.5-20.28v-111.05c0-9.01-.97-15.72-2.9-20.12-1.93-4.4-4.51-7.29-7.72-8.69-3.22-1.39-6.87-2.09-10.94-2.09h-4.51l1.29-3.22h2.9c14.59,0,28.59-4.51,42-13.52,13.41-9.01,22.37-22.1,26.88-39.27h3.22v52.79h32.83l-2.9,3.22h-29.93v138.73c0,10.3,4.4,15.77,13.2,16.42,3.43,0,6.33-.75,8.69-2.25,2.36-1.5,3.86-3.32,4.51-5.47l.32.64c-1.93,5.37-6.55,10.36-13.84,14.97-7.3,4.62-16.53,6.92-27.68,6.92Z"></path><path d="M522.4,226.28c-29.18,0-52.52-7.45-70.01-22.37-17.49-14.91-26.23-36.53-26.23-64.86s8.74-49.94,26.23-64.86c17.49-14.91,40.82-22.37,70.01-22.37s51.87,7.46,69.36,22.37c17.49,14.92,26.23,36.53,26.23,64.86s-8.75,49.95-26.23,64.86c-17.49,14.92-40.61,22.37-69.36,22.37ZM522.08,224.02c13.09,0,23.66-8.37,31.7-25.11,8.05-16.74,12.07-36.69,12.07-59.87s-4.02-42.81-12.07-59.55c-8.05-16.74-18.62-25.11-31.7-25.11s-23.66,8.37-31.7,25.11c-8.05,16.74-12.07,36.59-12.07,59.55s4.02,43.13,12.07,59.87c8.05,16.74,18.61,25.11,31.7,25.11Z"></path></g></defs></svg>
+<header class="bbar"><div class="wrap"><a href="index.html#top" aria-label="أوتو"><svg class="logo" viewBox="0 0 618 226.28" aria-hidden="true"><use href="#ottologo"/></svg></a><nav><button class="langbtn" type="button">EN</button><a href="index.html#people">رجوع للمكان</a></nav></div></header>
+<main>
+  <article class="prog" id="prog" aria-live="polite"></article>
+  <div class="others" id="others"></div>
+</main>
+<footer class="bfoot"><div class="wrap"><div>© 2026 شركة أوتو سبيشالتي كوفي</div><div class="en" style="letter-spacing:.24em">FEEL THE ORIGIN</div></div></footer>
+<script src="defaults.js"></script>
+<script src="i18n.js"></script>
+<script>
+const O = window.OTTO, I = window.OTTOI18n;
+function h(tag, props, ...kids) {
+  const e = document.createElement(tag);
+  for (const k in (props || {})) { const v = props[k]; if (v == null || v === false || v === '') continue; if (k === 'class') e.className = v; else if (k === 'text') e.textContent = v; else e.setAttribute(k, v); }
+  for (const c of kids.flat()) if (c != null && c !== false) e.append(c.nodeType ? c : document.createTextNode(String(c)));
+  return e;
+}
+const F = (o, k, max) => I.f(o, k).slice(0, max || 4000);
+const safeImg = v => typeof v === 'string' && (/^img\/[\w.-]+$/.test(v) || /^\/_blob\/[\w-]+$/.test(v) || /^https:\/\/firebasestorage\.googleapis\.com\/v0\/b\/[\w.-]+\/o\/site%2F[\w.-]+\?alt=media$/.test(v)) ? v : '';
+const safeLink = v => typeof v === 'string' && /^https:\/\//.test(v) ? v : '';
+let list = [...O.defaults.programs];
+function show() {
+  const sorted = [...list].sort((a, b) => (Number(a.order) || 0) - (Number(b.order) || 0));
+  const id = decodeURIComponent(location.hash.slice(1)), idx = sorted.findIndex(x => x.id === id), p = sorted[idx];
+  const art = document.getElementById('prog');
+  document.getElementById('others').replaceChildren(...sorted.filter(x => x !== p && /^[\w-]+$/.test(x.id)).map(x => h('a', { href: 'program.html#' + x.id }, h('span', { text: F(x, 'title', 80) }), x.status === 'open' ? null : h('small', { text: 'قريباً' }))));
+  if (!p) { art.replaceChildren(h('h1', { text: 'ما لقينا هذه الصفحة' }), h('a', { class: 'btn', href: 'index.html#people', text: 'رجوع للمكان' })); return; }
+  document.title = 'OTTO — ' + F(p, 'title', 80);
+  const img = safeImg(p.img), open = p.status === 'open', link = safeLink(p.link), cta = F(p, 'cta', 60);
+  art.replaceChildren(
+    h('div', { class: 'num up', text: String(idx + 1).padStart(2, '0') }),
+    h('h1', { class: 'up d1', text: F(p, 'title', 80) }),
+    F(p, 'text', 240) && h('p', { class: 'sum up d1', text: F(p, 'text', 240) }),
+    img && h('img', { class: 'cover up d2', src: img, alt: '' }),
+    h('div', { class: 'body up d2' }, F(p, 'body', 20000).split(/\n\s*\n/).map(t => t.trim()).filter(Boolean).map(t => h('p', { text: t }))),
+    !open && h('div', { class: 'soonbox up d2' }, h('span', { class: 'sy sy-col spin fast', 'aria-hidden': 'true' }), h('span', { text: 'هذا القسم قريباً. التفاصيل تنزل هنا أول ما تجهز.' })),
+    h('div', { class: 'backrow' }, (open && link && cta) && h('a', { class: 'btn', href: link, target: '_blank', rel: 'noopener', text: cta }), h('a', { class: 'btn ghost', href: 'index.html#people', text: 'رجوع للمكان →' })));
+}
+show();
+addEventListener('hashchange', () => { show(); scrollTo({ top: 0 }); });
+document.addEventListener('otto-lang', show);
+((window.claude && window.claude.use) ? window.claude.use('db') : Promise.resolve(null)).then(db => {
+  if (!db) return;
+  db.collection('programs').onSnapshot(snap => { if (snap.empty) return; list = snap.docs.map(d => Object.assign({}, d.data(), { id: d.id })); show(); }, () => {});
+});
+</script>
+</body>
+</html>

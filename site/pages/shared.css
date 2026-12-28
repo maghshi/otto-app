@@ -1,0 +1,38 @@
+/* OTTO shared base: fonts, colour tokens, buttons, crop-rose masks. Used by index.html and admin.html */
+@font-face{font-family:"Bahnschrift";src:url("fonts/bahnschrift.ttf") format("truetype");font-weight:300 700;font-stretch:75% 100%;font-display:swap}
+@font-face{font-family:"Shaheen";src:url("fonts/shaheen-regular.otf") format("opentype");font-weight:400;font-display:swap}
+@font-face{font-family:"Shaheen";src:url("fonts/shaheen-bold.otf") format("opentype");font-weight:700;font-display:swap}
+@font-face{font-family:"Shaheen";src:url("fonts/shaheen-extrabold.otf") format("opentype");font-weight:800;font-display:swap}
+:root{--green:#0f3d2e;--green2:#17533e;--cream:#f3ecdc;--cream2:#e9e0cb;--red:#8d2527;--gold:#CB9650;--laurel:#B0C0A3;--brown:#603620;--ink:#1d2a24;--mute:#4f5c55;--line:#d9d0bb;color-scheme:light}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--cream);color:var(--ink);font-family:"Shaheen","Bahnschrift",system-ui,sans-serif;font-size:17px;line-height:1.7;overflow-x:hidden}
+img{max-width:100%}
+a{color:inherit;text-decoration:none}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:2.5px solid var(--gold);outline-offset:3px}
+.en{font-family:"Bahnschrift","Shaheen",sans-serif;direction:ltr;unicode-bidi:isolate}
+.wrap{max-width:1240px;margin:0 auto;padding-inline:clamp(18px,4.4vw,64px)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;font-weight:800;padding:13px 28px;border-radius:999px;border:1.5px solid transparent;background:var(--green);color:var(--cream);transition:transform .25s ease,box-shadow .25s ease;min-height:46px}
+.btn:hover{transform:translateY(-3px);box-shadow:0 10px 24px rgba(0,0,0,.16)}
+.btn.ghost{background:transparent;color:var(--green);border-color:var(--green)}
+.btn.gold{background:var(--gold);color:var(--ink)}
+.sy{-webkit-mask:center/contain no-repeat;mask:center/contain no-repeat;flex:0 0 auto}
+.sy-eth{-webkit-mask-image:url("img/sym-eth.png");mask-image:url("img/sym-eth.png")}
+.sy-col{-webkit-mask-image:url("img/sym-col.png");mask-image:url("img/sym-col.png")}
+.sy-bra{-webkit-mask-image:url("img/sym-bra.png");mask-image:url("img/sym-bra.png")}
+.sy-sal{-webkit-mask-image:url("img/sym-sal.png");mask-image:url("img/sym-sal.png")}
+.sy-sau{-webkit-mask-image:url("img/sym-sau.png");mask-image:url("img/sym-sau.png")}
+.sy-yem{-webkit-mask-image:url("img/sym-yem.png");mask-image:url("img/sym-yem.png")}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes bob{50%{transform:translateY(-12px)}}
+.spin{animation:spin 70s linear infinite}
+.spin.fast{animation-duration:34s}
+.spin.rev{animation-direction:reverse}
+.bob{animation:bob 5s ease-in-out infinite}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+[hidden]{display:none!important}
+/* language switch + English (left-to-right) adjustments */
+html[lang="en"] body{font-family:"Bahnschrift","Shaheen",system-ui,sans-serif}
+.langbtn{border:1.5px solid var(--green);background:transparent;color:var(--green);border-radius:999px;padding:8px 14px;font-weight:700;font-size:15px;min-height:44px;min-width:52px;font-family:"Bahnschrift","Shaheen",sans-serif}
+.langbtn:hover{background:var(--green);color:var(--cream)}
