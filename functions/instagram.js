@@ -1,19 +1,17 @@
 // Instagram → website. Copies the latest posts of OTTO's own Instagram professional account into the
 // "تابعنا" grid of the website (Firestore site_insta, pictures in Storage under site/).
-// Uses the Instagram API with Instagram Login. The access token is a long-lived token (60 days) generated in the
-// Meta App Dashboard; it is given once through the INSTAGRAM_TOKEN secret and then kept fresh here.
-// Docs: GET https://graph.instagram.com/me/media and GET https://graph.instagram.com/refresh_access_token
-// (a token can be refreshed once it is at least 24 hours old and has not expired).
-import { createHash } from 'node:crypto';
+// Uses the Instagram API with Unified Login (the setup Meta gives new apps). The access token is the one made with
+// "Generate token" in the Meta App Dashboard for the app's configuration; that configuration's tokens do not expire.
+// It reaches this code only through the INSTAGRAM_TOKEN secret.
+// Docs: GET https://graph.facebook.com/v26.0/me/assigned_instagram_accounts, then GET /{instagram-account-id}/media.
 import { FieldValue } from 'firebase-admin/firestore';
 
-const API = 'https://graph.instagram.com';
+const API = 'https://graph.facebook.com/v26.0';
+const ACCOUNT = 'ottoroastery';      // preferred account when the token covers more than one
 const KEEP = 8;                      // the site shows the first 8
-const REFRESH_AFTER_MS = 7 * 86400000;
-const fingerprint = (t) => createHash('sha256').update(t).digest('hex').slice(0, 16);
 
-async function getJson(url) {
-  const res = await fetch(url);
+async function getJson(url, token) {
+  const res = await fetch(url, { headers: { Authorization: 'Bearer ' + token } });
   const body = await res.json().catch(() => ({}));
   if (!res.ok) throw Object.assign(new Error((body && body.error && body.error.message) || ('HTTP ' + res.status)), { status: res.status, code: body && body.error && body.error.code });
   return body;
@@ -26,25 +24,18 @@ async function getJson(url) {
 export async function syncInstagram({ db, bucket, seedToken, log }) {
   const seed = String(seedToken || '').trim();
   if (!seed || seed === 'unset') return { ok: false, reason: 'not_connected' };
+  const token = seed;
   const stateRef = db.doc('site_private/instagram');
-  const state = (await stateRef.get()).data() || {};
   const now = Date.now();
-  // A new token pasted into the secret replaces whatever was stored before.
-  let token = state.seed === fingerprint(seed) && state.token ? state.token : seed;
-  let tokenMs = state.seed === fingerprint(seed) && state.tokenMs ? state.tokenMs : now;
-  if (token === seed && state.seed !== fingerprint(seed)) await stateRef.set({ seed: fingerprint(seed), token, tokenMs }, { merge: true });
-  if (now - tokenMs > REFRESH_AFTER_MS) {
-    try {
-      const r = await getJson(API + '/refresh_access_token?grant_type=ig_refresh_token&access_token=' + encodeURIComponent(token));
-      if (r.access_token) { token = r.access_token; tokenMs = now; await stateRef.set({ token, tokenMs, expiresMs: now + (Number(r.expires_in) || 0) * 1000 }, { merge: true }); }
-    } catch (e) { log.warn('instagram token refresh failed', e.message); }
-  }
   let media;
   try {
-    media = await getJson(API + '/me/media?fields=id,caption,media_type,media_url,thumbnail_url,permalink,timestamp&limit=' + KEEP + '&access_token=' + encodeURIComponent(token));
+    const accounts = (await getJson(API + '/me/assigned_instagram_accounts?fields=id,username', token)).data || [];
+    const account = accounts.find((x) => String(x.username).toLowerCase() === ACCOUNT) || accounts[0];
+    if (!account) { await stateRef.set({ lastError: 'the token has no Instagram account assigned', lastErrorMs: now }, { merge: true }); return { ok: false, reason: 'no_account' }; }
+    media = await getJson(API + '/' + account.id + '/media?fields=id,caption,media_type,media_url,thumbnail_url,permalink,timestamp&limit=' + KEEP, token);
   } catch (e) {
     await stateRef.set({ lastError: String(e.message).slice(0, 300), lastErrorMs: now }, { merge: true });
-    return { ok: false, reason: e.code === 190 || e.status === 400 || e.status === 401 ? 'token_rejected' : 'instagram_unreachable' };
+    return { ok: false, reason: e.code === 190 || e.status === 401 ? 'token_rejected' : e.status === 400 || e.status === 403 ? 'instagram_refused' : 'instagram_unreachable' };
   }
   const list = (Array.isArray(media.data) ? media.data : []).slice(0, KEEP);
   const col = db.collection('site_insta');

@@ -396,7 +396,7 @@ function render() {
 $('#add').addEventListener('click', () => { const id = 'new' + Date.now().toString(36); S.fresh[S.tab].push(id); render(); const c = $('#list').lastElementChild; if (c) c.scrollIntoView({ block: 'center' }); });
 
 // On the hosted site: pull the latest Instagram posts now instead of waiting for the hourly run.
-const IG_MSG = { not_connected: 'حساب انستقرام ما انربط للحين.', token_rejected: 'انستقرام رفض الربط. يحتاج توكن جديد.', instagram_unreachable: 'ما قدرنا نوصل انستقرام الآن. جرّب بعد شوي.' };
+const IG_MSG = { not_connected: 'حساب انستقرام ما انربط للحين.', token_rejected: 'انستقرام رفض الربط. يحتاج توكن جديد.', instagram_unreachable: 'ما قدرنا نوصل انستقرام الآن. جرّب بعد شوي.', instagram_refused: 'انستقرام رفض الطلب. راجع إعداد التطبيق في Meta.', no_account: 'التوكن ما عليه حساب انستقرام.' };
 function igButton(show) {
   let b = $('#igSync');
   if (!show) { if (b) b.remove(); return; }
