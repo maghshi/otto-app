@@ -7,31 +7,55 @@
 <meta name="claude:search" content="Admin panel for the OTTO coffee website, in Arabic. Editors add, edit, reorder and delete the homepage slider slides, the coffee crops and the blog articles, and upload photos. Content management page, dashboard, CMS.">
 <link rel="stylesheet" href="shared.css">
 <style>
-/* Admin: three tabs (slider, crops, articles). Each item is a card with its fields, a save button, reorder and delete. Content is stored in the artifact database. */
-body{background:var(--cream2)}
-.top{background:var(--green);color:var(--cream);padding:16px 0}
-.top .wrap{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
-.top h1{margin:0;font-size:22px;font-weight:800}
-.top a{border:1.5px solid var(--cream);border-radius:999px;padding:8px 18px;font-weight:700;min-height:44px;display:inline-flex;align-items:center}
-#status{margin:18px 0 0;padding:12px 16px;border-radius:14px;background:#fff;font-weight:700}
+/* Admin: a side menu grouped by job, a compact list per section, and one focused editor at a time. */
+body{background:var(--cream2);margin:0}
+.shell{display:grid;grid-template-columns:250px minmax(0,1fr);min-height:100vh}
+.side{background:var(--green);color:var(--cream);padding:22px 14px;display:flex;flex-direction:column;gap:6px;position:sticky;top:0;height:100vh;overflow:auto}
+.side h1{margin:0 8px 14px;font-size:20px;font-weight:800}
+.side h1 small{display:block;font-size:13px;font-weight:400;opacity:.7;margin-top:2px}
+.side .grp{font-size:12px;opacity:.6;margin:10px 10px 2px;font-weight:700}
+.side nav button{display:flex;align-items:center;justify-content:space-between;width:100%;border:0;background:transparent;color:inherit;font:inherit;font-weight:700;font-size:16px;text-align:start;padding:7px 12px;border-radius:12px;min-height:40px;cursor:pointer}
+.side nav button:hover{background:rgba(243,236,220,.1)}
+.side nav button[aria-current="page"]{background:var(--cream);color:var(--green)}
+.side .cnt{min-width:22px;padding:0 6px;border-radius:999px;background:var(--gold);color:var(--ink);font-size:13px;line-height:22px;text-align:center}
+.side .foot{margin-top:auto;padding-top:16px;display:flex;flex-direction:column;gap:8px}
+.side .foot a,.side .foot button{border:1.5px solid rgba(243,236,220,.5);background:transparent;color:inherit;font:inherit;font-weight:700;font-size:14px;border-radius:999px;padding:8px 14px;min-height:40px;text-align:center;cursor:pointer}
+#conn{display:flex;align-items:center;gap:8px;font-size:13px;opacity:.85;margin:0 10px}
+#conn i{width:9px;height:9px;border-radius:50%;background:var(--gold);flex:0 0 auto}
+#conn.ok i{background:#7bd49a}#conn.bad i{background:#ff8f8f}
+.menu{display:none}
+.main{padding:28px clamp(16px,4vw,44px) 110px;min-width:0}
+.inner{max-width:900px;margin:0 auto}
+.head{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:18px}
+.head h2{margin:0;font-size:28px;font-weight:800;color:var(--green)}
+.head p{margin:4px 0 0;color:var(--mute);font-size:15px;max-width:56ch}
+.head .acts{display:flex;gap:8px;flex-wrap:wrap}
+#status{margin:0 0 16px;padding:12px 16px;border-radius:14px;background:#fff;font-weight:700}
 #status.bad{background:#f6dcd8;color:#6d1a1c}
-.tabs{display:flex;gap:8px;margin:18px 0;flex-wrap:wrap}
-.tabs button{border:1.5px solid var(--green);background:transparent;color:var(--green);border-radius:999px;padding:10px 22px;font-weight:800;min-height:46px}
-.tabs button[aria-selected="true"]{background:var(--green);color:var(--cream)}
-.bar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:14px}
-.bar p{margin:0;color:var(--mute);font-size:15px}
-.card{background:#fff;border-radius:18px;margin-bottom:14px;overflow:hidden}
-.card>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:14px;padding:14px 18px;font-weight:800;font-size:19px;min-height:60px}
-.card>summary::-webkit-details-marker{display:none}
-.card>summary .n{flex:0 0 auto;width:34px;height:34px;border-radius:50%;background:var(--cream2);display:grid;place-items:center;font-size:15px}
-.card>summary .t{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.card>summary .chip{font-size:13px;font-weight:700;background:var(--gold);border-radius:999px;padding:2px 12px}
-.card>summary img{width:52px;height:40px;object-fit:cover;border-radius:8px}
-.body{padding:6px 18px 20px;display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px 18px}
+.card{background:#fff;border-radius:18px;margin-bottom:12px}
+.item{display:flex;align-items:center;gap:12px;background:#fff;border-radius:16px;padding:10px 14px;margin-bottom:8px;min-height:64px}
+.item .n{flex:0 0 auto;width:30px;height:30px;border-radius:50%;background:var(--cream2);display:grid;place-items:center;font-size:14px;font-weight:700}
+.item img,.item .ph{flex:0 0 auto;width:56px;height:44px;object-fit:cover;border-radius:10px;background:var(--cream2)}
+.item .open{flex:1 1 auto;min-width:0;border:0;background:transparent;font:inherit;color:inherit;text-align:start;cursor:pointer;padding:6px 0;min-height:44px}
+.item .open b{display:block;font-size:18px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.item .open small{display:block;color:var(--mute);font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.chip{flex:0 0 auto;font-size:12px;font-weight:700;background:var(--gold);border-radius:999px;padding:2px 10px;white-space:nowrap}
+.chip.soft{background:var(--cream2)}
+.ic{flex:0 0 auto;width:40px;height:40px;border-radius:50%;border:1.5px solid var(--line);background:#fff;color:var(--green);font-size:16px;cursor:pointer}
+.ic:disabled{opacity:.3;cursor:default}
+.back{border:0;background:transparent;color:var(--green);font:inherit;font-weight:800;cursor:pointer;padding:8px 0;min-height:44px}
+.seg{display:inline-flex;background:#fff;border-radius:999px;padding:4px;gap:4px}
+.seg button{border:0;background:transparent;font:inherit;font-weight:700;border-radius:999px;padding:8px 20px;min-height:40px;cursor:pointer;color:var(--green)}
+.seg button[aria-pressed="true"]{background:var(--green);color:var(--cream)}
+.group{background:#fff;border-radius:18px;padding:18px 20px 20px;margin-bottom:12px}
+.group h3{margin:0 0 14px;font-size:16px;font-weight:800;color:var(--green)}
+.body{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px 18px}
 .f{display:flex;flex-direction:column;gap:6px;min-width:0}
 .f.wide{grid-column:1/-1}
-.f label{font-weight:700;font-size:15px}
+.f label{font-weight:700;font-size:14px}
+.f .ref{font-size:13px;color:var(--mute);background:var(--cream2);border-radius:10px;padding:6px 10px;white-space:pre-wrap;max-height:90px;overflow:auto}
 .f input,.f textarea,.f select{font:inherit;font-size:16px;padding:10px 12px;border:1.5px solid var(--line);border-radius:12px;background:#fff;color:var(--ink);width:100%;min-height:46px}
+.f input:focus,.f textarea:focus,.f select:focus{outline:2.5px solid var(--gold);outline-offset:1px}
 .f textarea{min-height:110px;resize:vertical;line-height:1.7}
 .f textarea.tall{min-height:260px}
 .f input[dir="ltr"]{text-align:left}
@@ -39,63 +63,87 @@ body{background:var(--cream2)}
 .imgrow img{width:120px;height:92px;object-fit:cover;border-radius:12px;background:var(--cream2)}
 .imgrow .noimg{width:120px;height:92px;border-radius:12px;background:var(--cream2);display:grid;place-items:center;font-size:13px;color:var(--mute)}
 .imgrow>div{flex:1 1 200px;display:flex;flex-direction:column;gap:8px;min-width:0}
-.swatch{display:inline-block;width:14px;height:14px;border-radius:50%;vertical-align:-2px;border:1px solid rgba(0,0,0,.2)}
-.actions{grid-column:1/-1;display:flex;gap:10px;flex-wrap:wrap;align-items:center;border-top:1px solid var(--line);padding-top:14px}
-.actions .sp{flex:1 1 auto}
-.sm{border:1.5px solid var(--green);background:transparent;color:var(--green);border-radius:999px;padding:8px 16px;font-weight:700;min-height:44px}
+.savebar{position:sticky;bottom:12px;display:flex;gap:10px;flex-wrap:wrap;align-items:center;background:#fff;border-radius:18px;padding:12px 16px;box-shadow:0 8px 30px rgba(15,61,46,.16);margin-top:6px}
+.savebar .sp{flex:1 1 auto}
+.sm{border:1.5px solid var(--green);background:transparent;color:var(--green);border-radius:999px;padding:8px 16px;font-weight:700;min-height:44px;cursor:pointer}
 .sm.danger{border-color:var(--red);color:var(--red)}
 .sm.danger.sure{background:var(--red);color:#fff}
 .sm:disabled,.btn:disabled{opacity:.45;cursor:default}
 .msg{font-weight:700;font-size:15px}
 .msg.ok{color:var(--green2)}.msg.err{color:var(--red)}
 .hint{color:var(--mute);font-size:14px}
-
-.tabs .cnt{display:inline-block;min-width:22px;padding:0 6px;margin-inline-start:6px;border-radius:999px;background:var(--gold);color:var(--ink);font-size:13px;line-height:22px;text-align:center}
-.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:14px;margin-bottom:14px}
-.kpi{background:#fff;border-radius:18px;padding:18px 20px}
-.kpi small{display:block;color:var(--mute);font-size:14px;font-weight:700}
-.kpi b{font-family:"Bahnschrift",sans-serif;font-size:42px;line-height:1.2;font-weight:600;color:var(--green)}
-.panel{background:#fff;border-radius:18px;padding:20px;margin-bottom:14px}
-.panel h2{margin:0 0 14px;font-size:19px;font-weight:800}
-.days{display:flex;align-items:flex-end;gap:6px;height:190px;direction:ltr}
+.empty{background:#fff;border-radius:18px;padding:34px 20px;text-align:center;color:var(--mute)}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:12px}
+.kpi{background:#fff;border-radius:18px;padding:16px 18px}
+.kpi small{display:block;color:var(--mute);font-size:13px;font-weight:700}
+.kpi b{font-family:"Bahnschrift",sans-serif;font-size:38px;line-height:1.2;font-weight:600;color:var(--green)}
+.panel{background:#fff;border-radius:18px;padding:18px 20px;margin-bottom:12px}
+.panel h2{margin:0 0 14px;font-size:17px;font-weight:800}
+.days{display:flex;align-items:flex-end;gap:6px;height:170px;direction:ltr}
 .day{flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:4px;height:100%}
 .day i{display:block;width:100%;max-width:38px;background:var(--green);border-radius:6px 6px 0 0;min-height:2px}
 .day span{font-size:12px;color:var(--mute);font-family:"Bahnschrift",sans-serif}
 .day em{font-style:normal;font-size:13px;font-weight:700;font-family:"Bahnschrift",sans-serif}
-.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:12px}
+.cols .panel{margin:0}
 .hb{display:grid;grid-template-columns:minmax(90px,38%) 1fr 40px;gap:10px;align-items:center;margin-bottom:9px;font-size:15px}
 .hb .l{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:700}
 .hb .b{height:12px;border-radius:6px;background:var(--cream2);overflow:hidden}
 .hb .b i{display:block;height:100%;background:var(--green);border-radius:6px}
 .hb .v{font-family:"Bahnschrift",sans-serif;font-weight:600;text-align:end}
-.secrow{display:flex;align-items:center;gap:14px;background:#fff;border-radius:18px;padding:14px 20px;margin-bottom:10px;min-height:64px;cursor:pointer}
+.secrow{display:flex;align-items:center;gap:14px;background:#fff;border-radius:16px;padding:12px 18px;margin-bottom:8px;min-height:60px;cursor:pointer}
 .secrow input{position:absolute;opacity:0;width:1px;height:1px}
 .secrow .sw{flex:0 0 auto;width:52px;height:30px;border-radius:999px;background:var(--green);position:relative;transition:background .25s}
 .secrow .sw::after{content:"";position:absolute;top:3px;inset-inline-start:3px;width:24px;height:24px;border-radius:50%;background:#fff;transition:inset-inline-start .25s}
 .secrow input:not(:checked)+.sw{background:#b9b3a3}
 .secrow input:not(:checked)+.sw::after{inset-inline-start:25px}
 .secrow input:focus-visible+.sw{outline:2.5px solid var(--gold);outline-offset:3px}
-.secrow b{flex:1 1 auto;font-size:18px}
+.secrow b{flex:1 1 auto;font-size:17px}
 .secrow.off b{color:var(--mute)}
 .secrow .chip2{font-size:13px;font-weight:700;border-radius:999px;padding:3px 14px;background:var(--cream2)}
 .secrow.off .chip2{background:#f6dcd8;color:#6d1a1c}
-.lead{background:#fff;border-radius:18px;padding:18px 20px;margin-bottom:14px;display:flex;flex-direction:column;gap:6px}
+.lead{background:#fff;border-radius:16px;padding:16px 18px;margin-bottom:10px;display:flex;flex-direction:column;gap:6px}
 .lead.done{opacity:.62}
 .lead .who{display:flex;flex-wrap:wrap;gap:6px 16px;align-items:baseline}
-.lead .who b{font-size:20px}
+.lead .who b{font-size:19px}
 .lead .who a{text-decoration:underline;font-weight:700}
 .lead p{margin:0;white-space:pre-wrap}
 .lead .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:6px}
+@media (max-width:860px){
+  .shell{display:block}
+  .side{position:sticky;top:0;z-index:20;height:auto;flex-direction:row;align-items:center;padding:10px 14px;gap:10px;overflow:visible}
+  .side h1{margin:0;font-size:17px;flex:1 1 auto}.side h1 small{display:none}
+  .menu{display:inline-flex;align-items:center;border:1.5px solid rgba(243,236,220,.6);background:transparent;color:inherit;font:inherit;font-weight:700;border-radius:999px;padding:8px 16px;min-height:44px}
+  .side .drawer{display:none;position:absolute;top:100%;inset-inline:0;background:var(--green);padding:6px 14px 18px;max-height:calc(100vh - 64px);overflow:auto;flex-direction:column;gap:6px;box-shadow:0 14px 30px rgba(0,0,0,.25)}
+  .side.open .drawer{display:flex}
+  .main{padding:20px 14px 110px}
+  .head h2{font-size:24px}
+  .item .ic{width:36px;height:36px}
+}
+@media (min-width:861px){.side .drawer{display:flex;flex-direction:column;gap:6px;flex:1 1 auto}}
 </style>
+
 </head>
 <body>
-<div class="top"><div class="wrap"><h1>أوتو · لوحة التحكم</h1><a href="index.html#top">رجوع للموقع</a></div></div>
-<main class="wrap" style="padding-bottom:80px">
-  <div id="status" role="status">جاري الاتصال بالمحتوى…</div>
-  <div class="tabs" role="tablist" id="tabs"></div>
-  <div class="bar"><p id="help"></p><button class="btn" id="add" type="button" hidden>+ إضافة</button></div>
-  <div id="list"></div>
-</main>
+<div class="shell">
+  <aside class="side" id="side">
+    <h1>أوتو<small>لوحة تحكم الموقع</small></h1>
+    <button class="menu" id="menuBtn" type="button" aria-expanded="false" aria-controls="drawer">القائمة</button>
+    <div class="drawer" id="drawer">
+      <nav id="tabs" aria-label="أقسام لوحة التحكم"></nav>
+      <div class="foot">
+        <div id="conn" role="status"><i aria-hidden="true"></i><span>جاري الاتصال…</span></div>
+        <a id="siteLink" href="index.html#top" target="_blank" rel="noopener">فتح الموقع ↗</a>
+        <button id="signout" type="button" hidden>تسجيل خروج</button>
+      </div>
+    </div>
+  </aside>
+  <main class="main"><div class="inner">
+    <div id="status" role="status" hidden></div>
+    <div class="head"><div><h2 id="ttl"></h2><p id="help"></p></div><div class="acts" id="acts"><button class="btn" id="add" type="button" hidden>+ إضافة</button></div></div>
+    <div id="list"></div>
+  </div></main>
+</div>
 
 <script src="defaults.js"></script>
 <script>
@@ -116,26 +164,28 @@ const safeImg = v => typeof v === 'string' && (/^img\/[\w.-]+$/.test(v) || /^\/_
 
 // field kinds: text, ltr (latin text), url, area, tall, image, theme, sym, char
 const SCHEMA = {
-  slides: { label: 'السلايدر', help: 'الحقول الإنجليزية تظهر لما الزائر يحوّل الموقع للإنجليزي، وإذا تركتها فاضية يظهر النص العربي. شرائح الصفحة الأولى. الزر يظهر فقط إذا كتبت نص الزر ورابط يبدأ بـ https://. اتركهما فاضيين لشريحة بدون رابط.', titleKey: 'title', imgKey: 'img',
-    fields: [['title', 'العنوان', 'text'], ['title_en', 'العنوان بالإنجليزي', 'ltr'], ['kicker', 'سطر صغير فوق العنوان (اختياري)', 'text'], ['text', 'النص', 'area'], ['text_en', 'النص بالإنجليزي', 'area-en'], ['cta', 'نص الزر (اختياري)', 'text'], ['cta_en', 'نص الزر بالإنجليزي', 'ltr'], ['link', 'رابط الزر (اختياري)', 'url'], ['cta2', 'نص الزر الثاني (اختياري)', 'text'], ['cta2_en', 'نص الزر الثاني بالإنجليزي', 'ltr'], ['link2', 'رابط الزر الثاني: https:// أو قسم من الصفحة مثل #visit', 'url2'], ['img', 'الصورة', 'image'], ['theme', 'لون الشريحة', 'theme'], ['sym', 'الوردة', 'sym'], ['char', 'الشخصية', 'char']] },
-  crops: { label: 'المحاصيل', help: 'كل محصول يظهر كتبويب في قسم ORIGINS. إذا رفعت صورة المزرعة تصير هي الخلفية والكيس يصغر في الزاوية.', titleKey: 'ar', imgKey: 'bag',
+  slides: { label: 'السلايدر', help: 'شرائح أعلى الصفحة الرئيسية. الزر يظهر إذا كتبت نصه ورابطه.', titleKey: 'title', imgKey: 'img',
+    fields: [['title', 'العنوان', 'text'], ['title_en', 'العنوان بالإنجليزي', 'ltr'], ['kicker', 'سطر صغير فوق العنوان (اختياري)', 'text'], ['text', 'النص', 'area'], ['text_en', 'النص بالإنجليزي', 'area-en'], ['cta', 'نص الزر (اختياري)', 'text'], ['cta_en', 'نص الزر بالإنجليزي', 'ltr'], ['link', 'رابط الزر (اختياري)', 'url'], ['cta2', 'نص الزر الثاني (اختياري)', 'text'], ['cta2_en', 'نص الزر الثاني بالإنجليزي', 'ltr'], ['link2', 'رابط الزر الثاني (https:// أو قسم مثل #visit)', 'url2'], ['img', 'الصورة', 'image'], ['theme', 'لون الشريحة', 'theme'], ['sym', 'الوردة', 'sym'], ['char', 'الشخصية', 'char']] },
+  crops: { label: 'المحاصيل', help: 'كل محصول يظهر كتبويب في قسم المحاصيل.', titleKey: 'ar', imgKey: 'bag',
     fields: [['ar', 'اسم المحصول بالعربي', 'text'], ['en', 'الاسم بالإنجليزي', 'ltr'], ['tier', 'الفئة (مثل THE ORIGINS)', 'ltr'], ['tag', 'البلد · المنطقة بالإنجليزي', 'ltr'], ['story', 'قصة المحصول وتعريفه', 'area'], ['story_en', 'القصة بالإنجليزي', 'area-en'], ['farm', 'المزرعة والمزارع (اختياري)', 'area'], ['farm_en', 'المزرعة والمزارع بالإنجليزي', 'area-en'], ['region', 'المنطقة', 'text'], ['region_en', 'المنطقة بالإنجليزي', 'ltr'], ['variety', 'السلالة', 'text'], ['variety_en', 'السلالة بالإنجليزي', 'ltr'], ['process', 'المعالجة', 'text'], ['process_en', 'المعالجة بالإنجليزي', 'ltr'], ['altitude', 'الارتفاع', 'text'], ['altitude_en', 'الارتفاع بالإنجليزي', 'ltr'], ['notes', 'الإيحاءات', 'text'], ['notes_en', 'الإيحاءات بالإنجليزي', 'ltr'], ['taste', 'وصف الطعم', 'text'], ['taste_en', 'وصف الطعم بالإنجليزي', 'ltr'], ['bag', 'صورة الكيس', 'image'], ['farmImg', 'صورة من المزرعة', 'image'], ['recipeHot', 'رابط وصفة xBloom الساخنة (اختياري)', 'url'], ['recipeIced', 'رابط وصفة xBloom الباردة (اختياري)', 'url'], ['theme', 'لون البطاقة', 'theme'], ['sym', 'وردة البلد', 'sym']] },
-  programs: { label: 'برامج المكان', help: 'البنود اللي تظهر في قسم "المكان" (ليالي أوتو، الدورات…). كل بند له صفحة تفاصيل. اختر "قريباً" أو "متاح"، والزر يظهر في صفحة البند لما يكون متاح وله رابط.', titleKey: 'title', imgKey: 'img',
+  programs: { label: 'برامج المكان', help: 'بنود قسم "المكان"، وكل بند له صفحة تفاصيل.', titleKey: 'title', imgKey: 'img',
     fields: [['title', 'الاسم', 'text'], ['title_en', 'الاسم بالإنجليزي', 'ltr'], ['status', 'الحالة', 'status'], ['text', 'سطر مختصر يظهر في الصفحة الرئيسية', 'area'], ['text_en', 'السطر المختصر بالإنجليزي', 'area-en'], ['body', 'تفاصيل الصفحة (افصل الفقرات بسطر فاضي)', 'tall'], ['body_en', 'التفاصيل بالإنجليزي', 'tall-en'], ['img', 'صورة الصفحة (اختياري)', 'image'], ['cta', 'نص الزر (اختياري، مثل: احجز الحين)', 'text'], ['cta_en', 'نص الزر بالإنجليزي', 'ltr'], ['link', 'رابط الزر (اختياري)', 'url']] },
-  insta: { label: 'منشورات انستقرام', help: 'الموقع ما يسحب المنشورات من انستقرام تلقائياً. ارفع صورة كل منشور تبيه يظهر وحط رابطه، وأول 8 تظهر في قسم "تابعنا".', titleKey: 'caption', imgKey: 'img',
+  insta: { label: 'منشورات انستقرام', help: 'أول 8 منشورات تظهر في قسم "تابعنا".', titleKey: 'caption', imgKey: 'img',
     fields: [['img', 'صورة المنشور', 'image'], ['link', 'رابط المنشور على انستقرام', 'url'], ['caption', 'وصف قصير (اختياري)', 'text'], ['caption_en', 'الوصف بالإنجليزي', 'ltr']] },
-  posts: { label: 'المقالات', help: 'مقالات المدونة. افصل بين الفقرات بسطر فاضي.', titleKey: 'title', imgKey: 'img',
+  posts: { label: 'المقالات', help: 'مقالات المدونة. افصل الفقرات بسطر فاضي.', titleKey: 'title', imgKey: 'img',
     fields: [['title', 'عنوان المقال', 'text'], ['title_en', 'العنوان بالإنجليزي', 'ltr'], ['tag', 'التصنيف', 'text'], ['tag_en', 'التصنيف بالإنجليزي', 'ltr'], ['date', 'التاريخ (اختياري)', 'text'], ['excerpt', 'مقتطف قصير', 'area'], ['excerpt_en', 'المقتطف بالإنجليزي', 'area-en'], ['body', 'نص المقال', 'tall'], ['body_en', 'نص المقال بالإنجليزي', 'tall-en'], ['img', 'صورة المقال', 'image']] }
 };
 const BLANK = { slides: { theme: 'green', sym: 'col', char: '' }, crops: { theme: 'laurel', sym: 'eth' }, posts: {}, programs: { status: 'soon' }, insta: {} };
 
 // state lives here; survives a new version of the page through claude.hot
-const TABS = [['dash', 'المؤشرات'], ['slides', 'السلايدر'], ['crops', 'المحاصيل'], ['posts', 'المقالات'], ['programs', 'برامج المكان'], ['insta', 'منشورات انستقرام'], ['social', 'حسابات السوشل'], ['leads', 'رسائل المقاهي'], ['subs', 'المشتركين'], ['secs', 'الأقسام']];
+const NAV = [['', [['dash', 'المؤشرات']]], ['محتوى الموقع', [['slides', 'السلايدر'], ['crops', 'المحاصيل'], ['posts', 'المقالات'], ['programs', 'برامج المكان']]], ['السوشل', [['insta', 'منشورات انستقرام'], ['social', 'حسابات السوشل']]], ['الوارد', [['leads', 'رسائل المقاهي'], ['subs', 'المشتركين']]], ['الإعدادات', [['secs', 'إظهار وإخفاء الأقسام']]]];
+const TABS = NAV.flatMap(g => g[1]);
+const HOSTED = !!window.ottoSite;   // true on the real site (Firebase), false inside the Claude preview
 let hiddenSecs = null;
 const SECS = [['slider', 'السلايدر الرئيسي'], ['slogan', 'سطر FEEL THE ORIGIN المتحرك'], ['origins', 'المحاصيل (ORIGINS)'], ['people', 'المكان (PEOPLE)'], ['delivery', 'التوصيل والاستلام'], ['gooddays', 'قهوة اليوم والولاء (GOOD DAYS)'], ['blog', 'المدونة'], ['social', 'تابعنا (السوشل وانستقرام)'], ['visit', 'حياك عندنا (الموقع والتقييم)'], ['b2b', 'عندك مقهى؟']];
 let subs = null, subsNote = '';
 let leads = null, visits = null, visitsNote = '';
-let S = { tab: 'dash', drafts: {}, open: [], fresh: { slides: [], crops: [], posts: [], programs: [], insta: [] } };
+let S = { tab: 'dash', drafts: {}, open: [], edit: null, lang: 'ar', fresh: { slides: [], crops: [], posts: [], programs: [], insta: [] } };
 let db = null, assets = null, canWrite = true, seeded = null;
 const items = { slides: null, crops: null, posts: null, programs: null, insta: null };   // null = not answered yet
 const pending = {};                                          // collections with a newer snapshot waiting behind unsaved edits
@@ -164,7 +214,7 @@ function bars(title, rows) {
 }
 function renderDash() {
   $('#add').hidden = true;
-  $('#help').textContent = 'ملخص الزيارات والتفاعل. الأرقام تنحسب فقط لمن يفتح الموقع بحساب له صلاحية مشاركة على هذا النموذج، وزوار الرابط العام ما ينحسبون هنا.';
+  $('#help').textContent = HOSTED ? 'ملخص زيارات الموقع وتفاعل الزوار.' : 'ملخص الزيارات والتفاعل. الأرقام تنحسب فقط لمن يفتح الموقع بحساب له صلاحية مشاركة على هذا النموذج.';
   const box = $('#list');
   if (!db) { box.replaceChildren(); return; }
   if (visits === null) { box.replaceChildren(h('p', { class: 'hint', text: 'جاري تحميل الأرقام…' })); return; }
@@ -184,21 +234,21 @@ function renderDash() {
       bars('أكثر المقالات قراءة', tally(V, 'posts')),
       bars('ضغطات أزرار السلايدر', tally(V, 'slides')),
       bars('الأجهزة', V.length ? [['جوال', mob], ['كمبيوتر', V.length - mob]] : [])),
-    h('div', { class: 'bar' }, h('p', { class: 'hint', text: visitsNote }), h('button', { class: 'sm', type: 'button', onclick: () => { visits = null; render(); loadVisits(); } }, 'تحديث الأرقام')));
+    h('div', { style: 'display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-top:12px' }, h('p', { class: 'hint', text: visitsNote }), h('button', { class: 'sm', type: 'button', onclick: () => { visits = null; render(); loadVisits(); } }, 'تحديث الأرقام')));
 }
 // ---------- social account links ----------
 const SOCIALS = [['instagram', 'انستقرام'], ['x', 'إكس (تويتر)'], ['tiktok', 'تيك توك'], ['snapchat', 'سناب شات']];
 let social = null, socialDraft = null, socialNote = null;
 function renderSocialTab() {
   $('#add').hidden = true;
-  $('#help').textContent = 'روابط حسابات أوتو. اللي تتركه فاضي ما يظهر. الروابط تظهر في قسم "تابعنا" وفي أسفل الموقع.';
+  $('#help').textContent = 'تظهر في قسم "تابعنا" وأسفل الموقع. الفاضي ما يظهر.';
   const box = $('#list');
   if (!db) { box.replaceChildren(); return; }
   if (social === null) { box.replaceChildren(h('p', { class: 'hint', text: 'جاري التحميل…' })); return; }
   const cur = socialDraft || social;
-  box.replaceChildren(h('div', { class: 'card' }, h('div', { class: 'body', style: 'padding-top:18px' },
+  box.replaceChildren(h('div', { class: 'group' }, h('div', { class: 'body' },
     SOCIALS.map(([k, label]) => h('div', { class: 'f wide' }, h('label', { for: 'soc-' + k, text: label }), h('input', { id: 'soc-' + k, type: 'text', dir: 'ltr', inputmode: 'url', placeholder: 'https://', value: cur[k] || '', oninput: e => { socialDraft = Object.assign({}, socialDraft || social); socialDraft[k] = e.target.value; const b = document.getElementById('soc-save'); if (b) b.disabled = false; } }))),
-    h('div', { class: 'actions' },
+    h('div', { class: 'f wide', style: 'flex-direction:row;align-items:center;gap:12px;flex-wrap:wrap' },
       h('button', { class: 'btn', id: 'soc-save', type: 'button', disabled: !socialDraft || !canWrite, onclick: async () => {
         const data = {}; for (const [k] of SOCIALS) { const v = String((socialDraft || social)[k] || '').trim(); if (v && !/^https:\/\//.test(v)) { socialNote = { text: 'كل رابط لازم يبدأ بـ https://' }; render(); return; } if (v) data[k] = v; }
         try { await db.doc('config/social').set(data); socialDraft = null; socialNote = { ok: true, text: 'انحفظ ويظهر في الموقع.' }; }
@@ -210,7 +260,7 @@ function renderSocialTab() {
 let secsNote = null;
 function renderSecs() {
   $('#add').hidden = true;
-  $('#help').textContent = 'شغّل أو اخفِ أي قسم من الصفحة الرئيسية. القسم المخفي يختفي هو وروابطه من القائمة، ومحتواه يبقى محفوظ وترجّعه متى ما بغيت.';
+  $('#help').textContent = 'القسم المخفي يختفي من الصفحة الرئيسية ومحتواه يبقى محفوظ.';
   const box = $('#list');
   if (!db) { box.replaceChildren(); return; }
   if (hiddenSecs === null) { box.replaceChildren(h('p', { class: 'hint', text: 'جاري التحميل…' })); return; }
@@ -228,15 +278,15 @@ function renderSecs() {
 // ---------- blog subscribers ----------
 function renderSubs() {
   $('#add').hidden = true;
-  $('#help').textContent = 'اللي اشتركوا في المدونة ببريدهم. الموقع ما يرسل لهم تلقائياً: انسخ القائمة وأرسل لهم من بريدكم لما ينزل مقال جديد.';
+  $('#help').textContent = 'الموقع ما يرسل لهم تلقائياً: انسخ القائمة وأرسل من بريدكم.';
   const box = $('#list');
   if (!db) { box.replaceChildren(); return; }
   if (subs === null) { box.replaceChildren(h('p', { class: 'hint', text: 'جاري تحميل المشتركين…' })); return; }
-  if (!subs.length) { box.replaceChildren(h('p', { class: 'hint', text: 'ما فيه مشتركين للحين.' })); return; }
+  if (!subs.length) { box.replaceChildren(h('div', { class: 'empty', text: 'ما فيه مشتركين للحين.' })); return; }
   const list = [...subs].sort((a, b) => String(b.data.at || '').localeCompare(String(a.data.at || '')));
   const emails = [...new Set(list.map(x => String(x.data.email || '').slice(0, 120)).filter(Boolean))];
   box.replaceChildren(
-    h('div', { class: 'bar' }, h('p', { text: emails.length + ' مشترك' }), h('span', null,
+    h('div', { style: 'display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:12px' }, h('b', { text: emails.length + ' مشترك' }), h('span', null,
       h('button', { class: 'sm', type: 'button', onclick: async e => { const b = e.currentTarget; try { await navigator.clipboard.writeText(emails.join(', ')); subsNote = 'انتسخت القائمة.'; } catch (err) { subsNote = 'ما قدرنا ننسخ تلقائياً. حدّد العناوين وانسخها يدوي.'; } render(); } }, 'نسخ كل العناوين'),
       subsNote ? h('span', { class: 'msg ok', role: 'status', style: 'margin-inline-start:10px', text: subsNote }) : null)),
     ...list.map(x => { const kk = 'subscribers/' + x.id, when = x.data.at ? new Date(x.data.at) : null;
@@ -247,11 +297,11 @@ function renderSubs() {
 // ---------- café messages ----------
 function renderLeads() {
   $('#add').hidden = true;
-  $('#help').textContent = 'الرسائل اللي توصل من صفحة "للتواصل معنا". الأحدث أول.';
+  $('#help').textContent = 'رسائل صفحة "عندك مقهى؟". الأحدث أول.';
   const box = $('#list');
   if (!db) { box.replaceChildren(); return; }
   if (leads === null) { box.replaceChildren(h('p', { class: 'hint', text: 'جاري تحميل الرسائل…' })); return; }
-  if (!leads.length) { box.replaceChildren(h('p', { class: 'hint', text: 'ما وصلت رسائل للحين.' })); return; }
+  if (!leads.length) { box.replaceChildren(h('div', { class: 'empty', text: 'ما وصلت رسائل للحين.' })); return; }
   const list = [...leads].sort((a, b) => String(b.data.at || '').localeCompare(String(a.data.at || '')));
   box.replaceChildren(...list.map(l => {
     const d = l.data, kk = 'leads/' + l.id, nt = notices[kk];
@@ -296,18 +346,24 @@ function imageField(col, it, k, label) {
   return h('div', { class: 'f wide' }, h('label', { for: id, text: label }),
     h('div', { class: 'imgrow' }, cur ? h('img', { src: cur, alt: '' }) : h('div', { class: 'noimg', text: 'بدون صورة' }), h('div', null, sel, up)));
 }
+const isEn = k => /_en$/.test(k);
+const groupOf = (k, kind) => (kind === 'image' || kind === 'theme' || kind === 'sym' || kind === 'char') ? 'look' : /^(cta|link|recipe)/.test(k) ? 'links' : 'text';
+const GROUPS = [['text', 'النصوص'], ['links', 'الأزرار والروابط'], ['look', 'الصور والشكل']];
 function field(col, it, [k, label, kind]) {
   const id = 'f-' + col + '-' + it.id + '-' + k, v = valueOf(col, it, k);
   const on = e => setDraft(col, it, k, e.target.value);
+  // on the English tab, show the Arabic text being translated above the box
+  const ar = isEn(k) ? String(valueOf(col, it, k.replace(/_en$/, '')) || '') : '';
+  const ref = ar ? h('div', { class: 'ref', text: ar.slice(0, 600) }) : null;
   if (kind === 'image') return imageField(col, it, k, label);
-  if (kind.startsWith('area') || kind.startsWith('tall')) return h('div', { class: 'f wide' }, h('label', { for: id, text: label }), h('textarea', { id, class: kind.startsWith('tall') ? 'tall' : '', dir: kind.endsWith('-en') ? 'ltr' : null, oninput: on, value: v }));
+  if (kind.startsWith('area') || kind.startsWith('tall')) return h('div', { class: 'f wide' }, h('label', { for: id, text: label }), ref, h('textarea', { id, class: kind.startsWith('tall') ? 'tall' : '', dir: kind.endsWith('-en') ? 'ltr' : null, oninput: on, value: v }));
   if (kind === 'theme' || kind === 'sym' || kind === 'char' || kind === 'status') {
     const opts = kind === 'status' ? [['soon', 'قريباً'], ['open', 'متاح']] : kind === 'theme' ? Object.entries(O.THEMES).map(([n, t]) => [n, t.label]) : Object.entries(kind === 'sym' ? O.SYMS : O.CHARS);
     const sel = h('select', { id, onchange: on }, opts.map(([n, l]) => h('option', { value: n, text: l })));
     sel.value = v;
     return h('div', { class: 'f' }, h('label', { for: id, text: label }), sel);
   }
-  return h('div', { class: 'f' + ((kind === 'url' || kind === 'url2') ? ' wide' : '') }, h('label', { for: id, text: label }),
+  return h('div', { class: 'f' + ((kind === 'url' || kind === 'url2' || ref) ? ' wide' : '') }, h('label', { for: id, text: label }), ref,
     h('input', { id, type: 'text', dir: (kind === 'ltr' || kind === 'url' || kind === 'url2') ? 'ltr' : null, placeholder: kind === 'url' ? 'https://' : (kind === 'url2' ? '#visit' : null), inputmode: kind === 'url' ? 'url' : null, oninput: on, value: v }));
 }
 
@@ -324,7 +380,7 @@ async function save(col, it) {
     await ref.set(data);
     if (seeded === false) { await db.doc('config/site').set({ seeded: true }); }
     delete S.drafts[kk];
-    if (it.isNew) { S.fresh[col] = S.fresh[col].filter(x => x !== it.id); S.open = S.open.filter(x => x !== kk).concat(key(col, ref.id)); notices[key(col, ref.id)] = { ok: true, text: 'انحفظ ويظهر في الموقع.' }; }
+    if (it.isNew) { S.fresh[col] = S.fresh[col].filter(x => x !== it.id); S.edit = key(col, ref.id); notices[key(col, ref.id)] = { ok: true, text: 'انحفظ ويظهر في الموقع.' }; }
     else notices[kk] = { ok: true, text: 'انحفظ ويظهر في الموقع.' };
     flush(col);
   } catch (e) { fail(kk, e); }
@@ -339,8 +395,8 @@ async function remove(col, it, btn) {
   const kk = key(col, it.id);
   if (!sure[kk]) { sure[kk] = true; btn.classList.add('sure'); btn.textContent = 'متأكد؟ اضغط مرة ثانية للحذف'; setTimeout(() => { sure[kk] = false; if (btn.isConnected) { btn.classList.remove('sure'); btn.textContent = 'حذف'; } }, 4000); return; }
   sure[kk] = false;
-  if (it.isNew) { S.fresh[col] = S.fresh[col].filter(x => x !== it.id); delete S.drafts[kk]; render(); return; }
-  try { await db.doc(col + '/' + it.id).delete(); if (seeded === false) await db.doc('config/site').set({ seeded: true }); delete S.drafts[kk]; flush(col); } catch (e) { fail(kk, e); }
+  if (it.isNew) { S.fresh[col] = S.fresh[col].filter(x => x !== it.id); delete S.drafts[kk]; S.edit = null; render(); return; }
+  try { await db.doc(col + '/' + it.id).delete(); if (seeded === false) await db.doc('config/site').set({ seeded: true }); delete S.drafts[kk]; S.edit = null; flush(col); } catch (e) { fail(kk, e); }
   render();
 }
 async function move(col, it, dir) {
@@ -352,48 +408,76 @@ async function move(col, it, dir) {
 }
 function flush(col) { if (pending[col] && !hasDrafts(col)) { items[col] = pending[col]; delete pending[col]; } }
 
+function go(tab) { S.tab = tab; S.edit = null; $('#side').classList.remove('open'); $('#menuBtn').setAttribute('aria-expanded', 'false'); if (tab === 'dash') loadVisits(); render(); scrollTo(0, 0); }
 function render() {
   const col = S.tab, sc = SCHEMA[col] || {};
   // keep the caret where it is when a redraw happens while typing
   const act = document.activeElement, actId = act && act.id, sel = act && act.selectionStart;
   const fresh = (leads || []).filter(l => !l.data.done).length;
-  $('#tabs').replaceChildren(...TABS.map(([c, label]) => h('button', { type: 'button', role: 'tab', 'aria-selected': c === col ? 'true' : 'false', onclick: () => { S.tab = c; if (c === 'dash') loadVisits(); render(); } }, label, (c === 'leads' && fresh) ? h('span', { class: 'cnt', text: String(fresh) }) : null)));
-  igButton(col === 'insta' && !!window.ottoSite);
+  $('#tabs').replaceChildren(...NAV.flatMap(([grp, tabs]) => [grp ? h('div', { class: 'grp', text: grp }) : null, ...tabs.map(([c, label]) =>
+    h('button', { type: 'button', 'aria-current': c === col ? 'page' : null, onclick: () => go(c) }, h('span', { text: label }), (c === 'leads' && fresh) ? h('span', { class: 'cnt', text: String(fresh) }) : null))]).filter(Boolean));
+  $('#ttl').textContent = (TABS.find(t => t[0] === col) || ['', ''])[1];
+  igButton(col === 'insta' && HOSTED && !S.edit);
   if (col === 'dash') return renderDash();
   if (col === 'leads') return renderLeads();
   if (col === 'subs') return renderSubs();
   if (col === 'secs') return renderSecs();
   if (col === 'social') return renderSocialTab();
-  $('#help').textContent = (col === 'insta' && window.ottoSite) ? 'الموقع يسحب آخر 8 منشورات من انستقرام كل ساعة بعد ربط الحساب. وتقدر تضيف منشور يدوي من زر إضافة.' : sc.help;
+  $('#help').textContent = (col === 'insta' && HOSTED) ? 'آخر 8 منشورات تنسحب من انستقرام كل ساعة بعد ربط الحساب، وتقدر تضيف منشور يدوي.' : sc.help;
   const ready = db && items[col] !== null;
-  $('#add').hidden = !ready;
   const box = $('#list');
-  if (!db) { box.replaceChildren(); return; }
-  if (!ready) { box.replaceChildren(h('p', { class: 'hint', text: 'جاري تحميل المحتوى…' })); return; }
+  if (!db) { $('#add').hidden = true; box.replaceChildren(); return; }
+  if (!ready) { $('#add').hidden = true; box.replaceChildren(h('p', { class: 'hint', text: 'جاري تحميل المحتوى…' })); return; }
   const list = listFor(col), savedCount = (items[col] || []).length;
-  const kids = [];
-  if (seeded === false && !savedCount) kids.push(h('div', { class: 'card', style: 'padding:18px' }, h('p', { style: 'margin:0 0 12px', text: 'قاعدة المحتوى فاضية والموقع يعرض المحتوى المبدئي. حمّله هنا عشان تقدر تعدّل عليه.' }), h('button', { class: 'btn', type: 'button', onclick: seedAll }, 'حمّل المحتوى المبدئي')));
-  if (pending[col]) kids.push(h('p', { class: 'hint', text: 'فيه تحديث جديد على هذا القسم. يظهر بعد ما تحفظ تعديلاتك.' }));
-  list.forEach((it, idx) => {
-    const kk = key(col, it.id), dirty = !!S.drafts[kk] || it.isNew, nt = notices[kk], thumb = safeImg(valueOf(col, it, sc.imgKey));
-    const title = valueOf(col, it, sc.titleKey) || 'بدون عنوان';
-    const card = h('details', { class: 'card', open: S.open.includes(kk) || it.isNew, ontoggle: e => { const o = e.target.open; S.open = S.open.filter(x => x !== kk); if (o) S.open.push(kk); } },
-      h('summary', null, h('span', { class: 'n', text: it.isNew ? '+' : String(idx + 1) }), thumb ? h('img', { src: thumb, alt: '' }) : null, h('span', { class: 't', text: title }), it.isNew ? h('span', { class: 'chip', text: 'جديد، ما انحفظ' }) : (S.drafts[kk] ? h('span', { class: 'chip', text: 'تعديلات ما انحفظت' }) : null)),
-      h('div', { class: 'body' }, sc.fields.map(f => field(col, it, f)),
-        h('div', { class: 'actions' },
-          h('button', { class: 'btn', type: 'button', id: 'save-' + col + '-' + it.id, disabled: !dirty || !canWrite, onclick: () => save(col, it) }, 'حفظ'),
-          !it.isNew && h('button', { class: 'sm', type: 'button', disabled: idx === 0 || !canWrite, onclick: () => move(col, it, -1) }, '↑ قدّم'),
-          !it.isNew && h('button', { class: 'sm', type: 'button', disabled: idx >= savedCount - 1 || !canWrite, onclick: () => move(col, it, 1) }, '↓ أخّر'),
-          nt ? h('span', { class: 'msg ' + (nt.ok ? 'ok' : 'err'), role: 'status', text: nt.text }) : null,
-          h('span', { class: 'sp' }),
-          h('button', { class: 'sm danger', type: 'button', disabled: !canWrite && !it.isNew, onclick: e => remove(col, it, e.currentTarget) }, 'حذف'))));
-    kids.push(card);
-  });
-  if (!list.length && seeded !== false) kids.push(h('p', { class: 'hint', text: 'ما فيه عناصر. اضغط إضافة.' }));
-  box.replaceChildren(...kids);
+  const editing = S.edit ? list.find(x => key(col, x.id) === S.edit) : null;
+  if (S.edit && !editing) S.edit = null;
+  $('#add').hidden = !!editing;
+  if (editing) box.replaceChildren(...editor(col, sc, editing, list.indexOf(editing), savedCount));
+  else {
+    const kids = [];
+    if (seeded === false && !savedCount) kids.push(h('div', { class: 'group' }, h('p', { style: 'margin:0 0 12px', text: 'قاعدة المحتوى فاضية والموقع يعرض المحتوى المبدئي. حمّله هنا عشان تقدر تعدّل عليه.' }), h('button', { class: 'btn', type: 'button', onclick: seedAll }, 'حمّل المحتوى المبدئي')));
+    if (pending[col]) kids.push(h('p', { class: 'hint', text: 'فيه تحديث جديد على هذا القسم. يظهر بعد ما تحفظ تعديلاتك.' }));
+    list.forEach((it, idx) => {
+      const kk = key(col, it.id), thumb = safeImg(valueOf(col, it, sc.imgKey)), nt = notices[kk];
+      const title = valueOf(col, it, sc.titleKey) || 'بدون عنوان';
+      const sub = col === 'programs' ? (valueOf(col, it, 'status') === 'open' ? 'متاح' : 'قريباً') : col === 'crops' ? valueOf(col, it, 'tag') : col === 'posts' ? valueOf(col, it, 'tag') : col === 'insta' ? (it.data.auto ? 'من انستقرام تلقائياً' : 'مضاف يدوي') : valueOf(col, it, 'kicker');
+      kids.push(h('div', { class: 'item' },
+        h('span', { class: 'n', text: it.isNew ? '+' : String(idx + 1) }),
+        thumb ? h('img', { src: thumb, alt: '' }) : h('span', { class: 'ph', 'aria-hidden': 'true' }),
+        h('button', { class: 'open', type: 'button', onclick: () => { S.edit = kk; S.lang = 'ar'; render(); scrollTo(0, 0); } }, h('b', { text: title }), sub ? h('small', { text: String(sub).slice(0, 80) }) : null),
+        it.isNew ? h('span', { class: 'chip', text: 'ما انحفظ' }) : (S.drafts[kk] ? h('span', { class: 'chip', text: 'تعديلات ما انحفظت' }) : null),
+        (nt && !nt.ok) ? h('span', { class: 'msg err', role: 'status', text: nt.text }) : null,
+        !it.isNew && h('button', { class: 'ic', type: 'button', 'aria-label': 'قدّم ' + title, title: 'قدّم', disabled: idx === 0 || !canWrite, onclick: () => move(col, it, -1) }, '↑'),
+        !it.isNew && h('button', { class: 'ic', type: 'button', 'aria-label': 'أخّر ' + title, title: 'أخّر', disabled: idx >= savedCount - 1 || !canWrite, onclick: () => move(col, it, 1) }, '↓')));
+    });
+    if (!list.length && seeded !== false) kids.push(h('div', { class: 'empty', text: 'ما فيه عناصر. اضغط "+ إضافة".' }));
+    box.replaceChildren(...kids);
+  }
   if (actId) { const el = document.getElementById(actId); if (el) { el.focus(); try { if (sel != null) el.setSelectionRange(sel, sel); } catch (e) {} } }
 }
-$('#add').addEventListener('click', () => { const id = 'new' + Date.now().toString(36); S.fresh[S.tab].push(id); render(); const c = $('#list').lastElementChild; if (c) c.scrollIntoView({ block: 'center' }); });
+// One item at a time: Arabic and English on separate tabs, fields grouped by what they are, save bar always in reach.
+function editor(col, sc, it, idx, savedCount) {
+  const kk = key(col, it.id), dirty = !!S.drafts[kk] || it.isNew, nt = notices[kk];
+  const hasEn = sc.fields.some(f => isEn(f[0])), en = hasEn && S.lang === 'en';
+  const shown = sc.fields.filter(f => en ? isEn(f[0]) : !isEn(f[0]));
+  const langBtn = (l, label) => h('button', { type: 'button', 'aria-pressed': S.lang === l ? 'true' : 'false', onclick: () => { S.lang = l; render(); } }, label);
+  const groups = en ? [h('div', { class: 'group' }, h('h3', { text: 'النص الإنجليزي (اللي تتركه فاضي يظهر مكانه العربي)' }), h('div', { class: 'body' }, shown.map(f => field(col, it, f))))]
+    : GROUPS.map(([g, label]) => { const fs = shown.filter(f => groupOf(f[0], f[2]) === g); return fs.length ? h('div', { class: 'group' }, h('h3', { text: label }), h('div', { class: 'body' }, fs.map(f => field(col, it, f)))) : null; }).filter(Boolean);
+  return [
+    h('div', { style: 'display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:12px' },
+      h('button', { class: 'back', type: 'button', onclick: () => { S.edit = null; render(); } }, '→ رجوع للقائمة'),
+      hasEn ? h('div', { class: 'seg', role: 'group', 'aria-label': 'لغة الحقول' }, langBtn('ar', 'عربي'), langBtn('en', 'English')) : null),
+    h('h3', { style: 'margin:0 0 12px;font-size:22px', text: it.isNew ? 'عنصر جديد' : (valueOf(col, it, sc.titleKey) || 'بدون عنوان') }),
+    ...groups,
+    h('div', { class: 'savebar' },
+      h('button', { class: 'btn', type: 'button', id: 'save-' + col + '-' + it.id, disabled: !dirty || !canWrite, onclick: () => save(col, it) }, 'حفظ'),
+      nt ? h('span', { class: 'msg ' + (nt.ok ? 'ok' : 'err'), role: 'status', text: nt.text }) : (dirty ? h('span', { class: 'hint', text: 'فيه تعديلات ما انحفظت' }) : null),
+      h('span', { class: 'sp' }),
+      h('button', { class: 'sm danger', type: 'button', disabled: !canWrite && !it.isNew, onclick: e => remove(col, it, e.currentTarget) }, 'حذف'))];
+}
+$('#add').addEventListener('click', () => { const id = 'new' + Date.now().toString(36); S.fresh[S.tab].push(id); S.edit = key(S.tab, id); S.lang = 'ar'; render(); scrollTo(0, 0); });
+$('#menuBtn').addEventListener('click', () => { const o = $('#side').classList.toggle('open'); $('#menuBtn').setAttribute('aria-expanded', o ? 'true' : 'false'); });
+if (window.OTTO_SITE_URL) $('#siteLink').href = window.OTTO_SITE_URL;
 
 // On the hosted site: pull the latest Instagram posts now instead of waiting for the hourly run.
 const IG_MSG = { not_connected: 'حساب انستقرام ما انربط للحين.', token_rejected: 'انستقرام رفض الربط. يحتاج توكن جديد.', instagram_unreachable: 'ما قدرنا نوصل انستقرام الآن. جرّب بعد شوي.', instagram_refused: 'انستقرام رفض الطلب. راجع إعداد التطبيق في Meta.', no_account: 'التوكن ما عليه حساب انستقرام.' };
@@ -403,11 +487,11 @@ function igButton(show) {
   if (b) return;
   b = h('button', { class: 'btn', id: 'igSync', type: 'button', text: 'اسحب من انستقرام الآن', onclick: async () => {
     b.disabled = true; b.textContent = 'جاري السحب…';
-    try { const r = await window.ottoSite.syncInstagram(); setStatus(r && r.ok ? 'انسحبت ' + r.posts + ' منشورات من انستقرام.' : (IG_MSG[r && r.reason] || 'ما انسحبت المنشورات.'), !(r && r.ok)); }
+    try { const r = await window.ottoSite.syncInstagram(); if (r && r.ok) { $('#help').textContent = 'انسحبت ' + r.posts + ' منشورات من انستقرام.'; } else setStatus(IG_MSG[r && r.reason] || 'ما انسحبت المنشورات.', true); }
     catch (e) { setStatus('ما انسحبت المنشورات: ' + ((e && e.message) || 'خطأ'), true); }
     b.disabled = false; b.textContent = 'اسحب من انستقرام الآن';
   } });
-  $('#add').before(b);
+  $('#acts').prepend(b);
 }
 
 async function seedAll() {
@@ -417,11 +501,12 @@ async function seedAll() {
     await db.doc('config/site').set({ seeded: true });
   } catch (e) { setStatus(e && e.code === 'invalid_argument' ? 'حسابك ما له صلاحية تعديل على هذا الموقع.' : 'ما انحمّل المحتوى، جرّب مرة ثانية.', true); }
 }
-function setStatus(t, bad) { const s = $('#status'); s.textContent = t; s.classList.toggle('bad', !!bad); s.hidden = !t; }
+// Good news goes to the small light in the side menu; problems get a banner above the page.
+function setStatus(t, bad) { const s = $('#status'), c = $('#conn'); if (bad) { s.textContent = t; s.classList.add('bad'); s.hidden = false; c.className = 'bad'; c.lastElementChild.textContent = 'فيه مشكلة'; } else { s.hidden = true; c.className = t ? 'ok' : ''; c.lastElementChild.textContent = t || 'جاري الاتصال…'; } }
 
 async function start(saved) {
-  if (saved && saved.tab && TABS.some(t => t[0] === saved.tab)) S = Object.assign(S, { tab: saved.tab, drafts: saved.drafts || {}, open: saved.open || [], fresh: Object.assign({ slides: [], crops: [], posts: [], programs: [], insta: [] }, saved.fresh || {}) });
-  if (window.claude && window.claude.hot && window.claude.hot.snapshot) window.claude.hot.snapshot(() => ({ tab: S.tab, drafts: S.drafts, open: S.open, fresh: S.fresh }));
+  if (saved && saved.tab && TABS.some(t => t[0] === saved.tab)) S = Object.assign(S, { tab: saved.tab, drafts: saved.drafts || {}, open: [], edit: saved.edit || null, lang: saved.lang === 'en' ? 'en' : 'ar', fresh: Object.assign({ slides: [], crops: [], posts: [], programs: [], insta: [] }, saved.fresh || {}) });
+  if (window.claude && window.claude.hot && window.claude.hot.snapshot) window.claude.hot.snapshot(() => ({ tab: S.tab, drafts: S.drafts, edit: S.edit, lang: S.lang, fresh: S.fresh }));
   render();
   const use = n => (window.claude && window.claude.use) ? window.claude.use(n) : Promise.resolve(null);
   const slow = setTimeout(() => setStatus('المحتوى ما وصل للحين. تأكد من الاتصال، والصفحة بتكمل المحاولة لحالها.', true), 10000);
@@ -434,7 +519,7 @@ async function start(saved) {
   db.doc('config/sections').onSnapshot(s => { if (s.metadata.fromCache && !s.exists && hiddenSecs === null) return; const d = s.exists ? s.data() : null; hiddenSecs = (d && d.hidden && typeof d.hidden === 'object') ? Object.assign({}, d.hidden) : {}; if (S.tab === 'secs') render(); }, () => { hiddenSecs = hiddenSecs || {}; });
   loadVisits();
   let answered = 0;
-  const done = () => { if (++answered >= 5) { clearTimeout(slow); setStatus('متصل. أي حفظ يظهر في الموقع مباشرة.'); } };
+  const done = () => { if (++answered >= 5) { clearTimeout(slow); setStatus('متصل'); } };
   db.doc('config/site').onSnapshot(s => { if (!s.metadata.fromCache || s.exists) { seeded = s.exists; render(); } }, () => {});
   for (const col of ['slides', 'crops', 'posts', 'programs', 'insta']) {
     let first = true;

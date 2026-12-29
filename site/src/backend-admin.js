@@ -70,7 +70,10 @@ function showGate(message) {
 }
 function hideGate() {
   if (gate) { gate.style.display = 'none'; }
-  if (!outBtn) { document.head.append(css); outBtn = el('button', { id: 'ottoOut', type: 'button', textContent: 'تسجيل خروج' }); outBtn.addEventListener('click', () => signOut(auth).then(() => location.reload())); document.body.append(outBtn); }
+  const leave = () => signOut(auth).then(() => location.reload());
+  const own = document.getElementById('signout');   // the admin page's own button, in its side menu
+  if (own) { if (own.hidden) { own.hidden = false; own.addEventListener('click', leave); } return; }
+  if (!outBtn) { document.head.append(css); outBtn = el('button', { id: 'ottoOut', type: 'button', textContent: 'تسجيل خروج' }); outBtn.addEventListener('click', leave); document.body.append(outBtn); }
 }
 const may = (c) => c.admin === true && (c.super === true || (Array.isArray(c.perms) && c.perms.includes('content')));
 let checking = false;

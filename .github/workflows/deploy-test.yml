@@ -41,8 +41,11 @@ jobs:
           FB="npx --yes firebase-tools@latest"
           if [ -n "$INSTAGRAM_TOKEN" ]; then printf '%s' "$INSTAGRAM_TOKEN" | $FB functions:secrets:set INSTAGRAM_TOKEN --data-file=- --project "${{ vars.FIREBASE_PROJECT_ID }}" --force
           elif ! $FB functions:secrets:get INSTAGRAM_TOKEN --project "${{ vars.FIREBASE_PROJECT_ID }}" >/dev/null 2>&1; then printf 'unset' | $FB functions:secrets:set INSTAGRAM_TOKEN --data-file=- --project "${{ vars.FIREBASE_PROJECT_ID }}" --force; fi
-          # The website has its own Hosting address (see .firebaserc, target "site"); create it the first time.
-          SITE_ID=$(node -e "const r=JSON.parse(require('fs').readFileSync('.firebaserc','utf8'));console.log(r.targets[r.projects.default].hosting.site[0])")
-          if npx --yes firebase-tools@latest hosting:sites:get "$SITE_ID" --project "${{ vars.FIREBASE_PROJECT_ID }}" >/dev/null 2>&1; then echo "Hosting site $SITE_ID exists."; else npx --yes firebase-tools@latest hosting:sites:create "$SITE_ID" --project "${{ vars.FIREBASE_PROJECT_ID }}" --non-interactive; fi
+          # The website and its admin panel each have their own Hosting address (see .firebaserc, targets "site" and
+          # "siteadmin"); create them the first time.
+          for TARGET in site siteadmin; do
+            SITE_ID=$(node -e "const r=JSON.parse(require('fs').readFileSync('.firebaserc','utf8'));console.log(r.targets[r.projects.default].hosting[process.argv[1]][0])" "$TARGET")
+            if $FB hosting:sites:get "$SITE_ID" --project "${{ vars.FIREBASE_PROJECT_ID }}" >/dev/null 2>&1; then echo "Hosting site $SITE_ID exists."; else $FB hosting:sites:create "$SITE_ID" --project "${{ vars.FIREBASE_PROJECT_ID }}" --non-interactive; fi
+          done
           npx --yes firebase-tools@latest deploy --project "${{ vars.FIREBASE_PROJECT_ID }}" --non-interactive --force
           rm -f "$GOOGLE_APPLICATION_CREDENTIALS"

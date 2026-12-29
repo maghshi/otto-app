@@ -1,6 +1,7 @@
 node_modules/
 web/dist/
 site/dist/
+site/dist-admin/
 functions/shared/
 *.log
 .firebase/
