@@ -38,3 +38,6 @@ html[lang="en"] body{font-family:"Bahnschrift","Shaheen",system-ui,sans-serif}
 .langbtn:hover{background:var(--green);color:var(--cream)}
 /* English labels inside Arabic pages keep their own letter direction but line up with the Arabic text beside them */
 html[dir="rtl"] .eyebrow.en{text-align:right}
+/* footer copyright: the Arabic and the English company name, always both */
+.copy{display:flex;flex-direction:column;gap:2px;line-height:1.5}
+html[dir="rtl"] .copy .en{text-align:right}
