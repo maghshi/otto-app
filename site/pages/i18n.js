@@ -45,7 +45,7 @@
     // cafés + footer
     'عندك مقهى؟': 'Own a café?', 'محاصيل وحلا أوتو يوصل مقهاك، من محمصتنا ومطبخنا لفاترينتك': 'OTTO coffees and sweets, delivered from our roastery and kitchen to your counter', 'كلّمنا': 'Talk to us',
     'محمصة ومقهى قهوة مختصة. نستناك.': 'Specialty coffee roastery and café. See you soon.', 'تعال زورنا': 'Visit us', '4.8 من 5 على قوقل ماب': '4.8 out of 5 on Google Maps', 'روابط': 'Links',
-    'للمقاهي: تواصل معنا': 'For cafés: contact us', '© 2026 شركة أوتو سبيشالتي كوفي': '© 2026 Otto Specialty Coffee Co.', 'إعادة الافتتاحية': 'Replay intro', 'لوحة التحكم': 'Admin',
+    'للمقاهي: تواصل معنا': 'For cafés: contact us', '© 2026 شركة أوتو سبيشالتي كوفي': '© 2026 OTTO Specialty Coffee Company', 'إعادة الافتتاحية': 'Replay intro', 'لوحة التحكم': 'Admin',
     // contact page
     'للتواصل معنا': 'Contact us',
     'عندك مقهى وتبي محاصيل أوتو أو حلا أوتو في فاترينتك؟ نحمّص البن في محمصتنا ونجهّز الحلا في مطبخنا، ونوصّله لمقهاك. اكتب لنا بياناتك وطلبك، وفريقنا يتواصل معك.': 'Own a café and want OTTO coffees or OTTO sweets on your counter? We roast the beans in our roastery, prepare the sweets in our kitchen, and deliver to your café. Leave your details and what you need, and our team will get in touch.',
