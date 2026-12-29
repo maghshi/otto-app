@@ -30,17 +30,18 @@ window.claude = { use: async (name) => { await ready; return name === 'db' ? db 
 // ---- sign-in screen ----
 const el = (tag, props, ...kids) => { const n = Object.assign(document.createElement(tag), props || {}); n.append(...kids); return n; };
 const css = el('style', { textContent: `
-#ottoGate{position:fixed;inset:0;z-index:9999;background:#f3ecdc;display:flex;align-items:center;justify-content:center;padding:20px;font-family:Shaheen,Bahnschrift,system-ui,sans-serif}
-#ottoGate form{background:#fff;border-radius:18px;padding:28px;width:min(380px,100%);box-shadow:0 10px 40px rgba(15,61,46,.12)}
-#ottoGate .mark svg{display:block;width:120px;height:auto;fill:#0f3d2e;margin:0 0 18px}
-#ottoGate h1{margin:0 0 6px;font-size:22px;color:#0f3d2e}
-#ottoGate p{margin:0 0 16px;color:#5b6b62;font-size:14px;line-height:1.7}
-#ottoGate label{display:block;font-size:13px;color:#0f3d2e;margin:10px 0 4px}
-#ottoGate input{width:100%;box-sizing:border-box;padding:11px 12px;border:1px solid #d8cfb9;border-radius:10px;font:inherit;direction:ltr;text-align:left}
-#ottoGate button{margin-top:16px;width:100%;padding:12px;border:0;border-radius:999px;background:#0f3d2e;color:#f3ecdc;font:inherit;font-weight:700;cursor:pointer}
+#ottoGate{position:fixed;inset:0;z-index:9999;background:#f6f5f1;display:flex;align-items:center;justify-content:center;padding:20px;font-family:Shaheen,Bahnschrift,system-ui,sans-serif;font-size:14px}
+#ottoGate form{background:#fff;border:1px solid #e6e2d6;border-radius:12px;padding:26px 24px;width:min(340px,100%)}
+#ottoGate .mark svg{display:block;width:72px;height:auto;fill:#0f3d2e;margin:0 0 16px}
+#ottoGate h1{margin:0 0 2px;font-size:17px;font-weight:700;color:#1d2a24}
+#ottoGate p{margin:0 0 14px;color:#6b756f;font-size:13px;line-height:1.6}
+#ottoGate label{display:block;font-size:12px;color:#6b756f;margin:10px 0 4px}
+#ottoGate input{width:100%;box-sizing:border-box;padding:8px 10px;min-height:38px;border:1px solid #e6e2d6;border-radius:8px;font:inherit;direction:ltr;text-align:left}
+#ottoGate input:focus{outline:2px solid rgba(15,61,46,.25);border-color:#0f3d2e}
+#ottoGate button{margin-top:16px;width:100%;min-height:38px;border:0;border-radius:8px;background:#0f3d2e;color:#fff;font:inherit;font-weight:700;cursor:pointer}
 #ottoGate button[disabled]{opacity:.6;cursor:default}
-#ottoGate .err{color:#8d2527;font-size:13px;min-height:20px;margin-top:10px}
-#ottoOut{position:fixed;bottom:12px;inset-inline-start:12px;z-index:50;padding:7px 14px;border-radius:999px;border:1px solid #d8cfb9;background:#fff;color:#0f3d2e;font:inherit;font-size:13px;cursor:pointer}
+#ottoGate .err{color:#8d2527;font-size:12px;min-height:18px;margin-top:8px}
+#ottoOut{position:fixed;bottom:12px;inset-inline-start:12px;z-index:50;padding:6px 12px;border-radius:8px;border:1px solid #e6e2d6;background:#fff;color:#1d2a24;font:inherit;font-size:13px;cursor:pointer}
 ` });
 let gate = null, outBtn = null;
 function showGate(message) {
