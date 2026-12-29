@@ -36,3 +36,5 @@ button{font:inherit;color:inherit;cursor:pointer}
 html[lang="en"] body{font-family:"Bahnschrift","Shaheen",system-ui,sans-serif}
 .langbtn{border:1.5px solid var(--green);background:transparent;color:var(--green);border-radius:999px;padding:8px 14px;font-weight:700;font-size:15px;min-height:44px;min-width:52px;font-family:"Bahnschrift","Shaheen",sans-serif}
 .langbtn:hover{background:var(--green);color:var(--cream)}
+/* English labels inside Arabic pages keep their own letter direction but line up with the Arabic text beside them */
+html[dir="rtl"] .eyebrow.en{text-align:right}
