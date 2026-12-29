@@ -32,6 +32,7 @@ const el = (tag, props, ...kids) => { const n = Object.assign(document.createEle
 const css = el('style', { textContent: `
 #ottoGate{position:fixed;inset:0;z-index:9999;background:#f3ecdc;display:flex;align-items:center;justify-content:center;padding:20px;font-family:Shaheen,Bahnschrift,system-ui,sans-serif}
 #ottoGate form{background:#fff;border-radius:18px;padding:28px;width:min(380px,100%);box-shadow:0 10px 40px rgba(15,61,46,.12)}
+#ottoGate .mark svg{display:block;width:120px;height:auto;fill:#0f3d2e;margin:0 0 18px}
 #ottoGate h1{margin:0 0 6px;font-size:22px;color:#0f3d2e}
 #ottoGate p{margin:0 0 16px;color:#5b6b62;font-size:14px;line-height:1.7}
 #ottoGate label{display:block;font-size:13px;color:#0f3d2e;margin:10px 0 4px}
@@ -49,8 +50,11 @@ function showGate(message) {
     const pass = el('input', { type: 'password', id: 'ottoPass', autocomplete: 'current-password', required: true });
     const btn = el('button', { type: 'submit', textContent: 'دخول' });
     const err = el('div', { className: 'err', role: 'alert' });
+    // the OTTO wordmark, when the page carries it
+    const mark = el('div', { className: 'mark' });
+    if (document.getElementById('ottologo')) mark.innerHTML = '<svg viewBox="0 0 618 226.28" role="img" aria-label="OTTO"><use href="#ottologo"/></svg>';
     const form = el('form', { noValidate: true },
-      el('h1', { textContent: 'لوحة تحكم موقع أوتو' }),
+      mark, el('h1', { textContent: 'لوحة تحكم الموقع' }),
       el('p', { textContent: 'ادخل بحساب الأدمن نفسه اللي تستخدمه في لوحة تحكم التطبيق.' }),
       el('label', { htmlFor: 'ottoEmail', textContent: 'البريد الإلكتروني' }), email,
       el('label', { htmlFor: 'ottoPass', textContent: 'كلمة المرور' }), pass, btn, err);
