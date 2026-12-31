@@ -447,7 +447,9 @@ function h(tag, props, ...kids) {
 }
 const str = (v, max = 4000) => typeof v === 'string' ? v.slice(0, max) : '';
 const safeImg = v => typeof v === 'string' && (/^img\/[\w.-]+$/.test(v) || /^\/_blob\/[\w-]+$/.test(v) || /^https:\/\/firebasestorage\.googleapis\.com\/v0\/b\/[\w.-]+\/o\/site%2F[\w.-]+\?alt=media$/.test(v)) ? v : '';
-const safeLink = v => typeof v === 'string' && /^https:\/\//.test(v) ? v : '';
+const OLD_MENU = /^https:\/\/claude\.ai\/(code\/)?artifact\//;
+const safeLink = v0 => { const v = (typeof v0 === 'string' && OLD_MENU.test(v0)) ? 'https://menu.ottoroastery.com' : v0; return _safeLink(v); };
+const _safeLink = v => typeof v === 'string' && /^https:\/\//.test(v) ? v : '';
 const themeOf = v => THEMES[v] ? v : 'green';
 const symOf = v => O.SYMS[v] ? v : 'col';
 const charOf = v => (v && O.CHARS[v]) ? 'img/ch-' + v + '.png' : '';

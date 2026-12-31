@@ -1,7 +1,7 @@
 // OTTO site: shared constants + the starter content shown when the database has not answered.
 // The live content is kept in the artifact database (collections: slides, crops, posts) and edited in admin.html.
 window.OTTO = {
-  MENU: 'https://claude.ai/artifact/UySUmGaYuFYRGNc7uiY9me',
+  MENU: 'https://menu.ottoroastery.com',
   LOYALTY: 'https://boukak.com/ar/new_customer?shopId=zkLiCz3uaiAN90FBKh33&templateId=zb10oRogCIgmfA1Lgwzu',
   // colour themes used by slides and crops
   THEMES: {
@@ -24,8 +24,8 @@ window.OTTO = {
   defaults: {
     social: { instagram: 'https://www.instagram.com/ottoroastery', tiktok: 'https://www.tiktok.com/@ottoroastery' },
     slides: [
-      { id: 's1', order: 1, theme: 'green', sym: 'col', char: 'morning', kicker: 'Feel the Origin', title: 'كل تحميصة جو', text: 'أوتو محمصة ومقهى قهوة مختصة في الرياض. نختار البن على مهلنا، نحمّصه عندنا، ونقدّمه لك وللي تحبهم.', cta: 'شوف المنيو', link: 'https://claude.ai/artifact/UySUmGaYuFYRGNc7uiY9me', cta2: 'زورنا', link2: '#visit', img: 'img/drink-latte.jpg' },
-      { id: 's2', order: 2, theme: 'red', sym: 'bra', char: '', kicker: 'OTTO Winter', title: 'الشتا وصل، والهوت شوكلت جاهز', text: 'هوت شوكلت بكريمة الشوكولاتة، سينابون رول طازج، وحنيني كرمبوليه. وإذا الجَمعة كبيرة، خذ بوكس الهوت شوكلت معك.', cta: 'منيو الشتا', link: 'https://claude.ai/artifact/UySUmGaYuFYRGNc7uiY9me', img: 'img/drink-hotchoc.jpg' },
+      { id: 's1', order: 1, theme: 'green', sym: 'col', char: 'morning', kicker: 'Feel the Origin', title: 'كل تحميصة جو', text: 'أوتو محمصة ومقهى قهوة مختصة في الرياض. نختار البن على مهلنا، نحمّصه عندنا، ونقدّمه لك وللي تحبهم.', cta: 'شوف المنيو', link: 'https://menu.ottoroastery.com', cta2: 'زورنا', link2: '#visit', img: 'img/drink-latte.jpg' },
+      { id: 's2', order: 2, theme: 'red', sym: 'bra', char: '', kicker: 'OTTO Winter', title: 'الشتا وصل، والهوت شوكلت جاهز', text: 'هوت شوكلت بكريمة الشوكولاتة، سينابون رول طازج، وحنيني كرمبوليه. وإذا الجَمعة كبيرة، خذ بوكس الهوت شوكلت معك.', cta: 'منيو الشتا', link: 'https://menu.ottoroastery.com', img: 'img/drink-hotchoc.jpg' },
       { id: 's3', order: 3, theme: 'gold', sym: 'sau', char: 'party', kicker: 'Loyalty', title: 'كل كوب يقرّبك من كوب علينا', text: 'سجّل في بطاقة الولاء مرة وحدة، والبطاقة تنحفظ في جوالك.', cta: 'سجّل الحين', link: 'https://boukak.com/ar/new_customer?shopId=zkLiCz3uaiAN90FBKh33&templateId=zb10oRogCIgmfA1Lgwzu', img: 'img/drink-cotd.jpg' },
       { id: 's4', order: 4, theme: 'laurel', sym: 'eth', char: '', kicker: 'For gatherings', title: 'بوكس قهوة اليوم', text: '2 لتر من بن اليوم، يكفي 8 أكواب. خذه معك للجَمعة.', cta: '', link: '', img: 'img/coffee-box.jpg' }
     ],

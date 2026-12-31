@@ -44,7 +44,9 @@ function h(tag, props, ...kids) {
 }
 const F = (o, k, max) => I.f(o, k).slice(0, max || 4000);
 const safeImg = v => typeof v === 'string' && (/^img\/[\w.-]+$/.test(v) || /^\/_blob\/[\w-]+$/.test(v) || /^https:\/\/firebasestorage\.googleapis\.com\/v0\/b\/[\w.-]+\/o\/site%2F[\w.-]+\?alt=media$/.test(v)) ? v : '';
-const safeLink = v => typeof v === 'string' && /^https:\/\//.test(v) ? v : '';
+const OLD_MENU = /^https:\/\/claude\.ai\/(code\/)?artifact\//;
+const safeLink = v0 => { const v = (typeof v0 === 'string' && OLD_MENU.test(v0)) ? 'https://menu.ottoroastery.com' : v0; return _safeLink(v); };
+const _safeLink = v => typeof v === 'string' && /^https:\/\//.test(v) ? v : '';
 let list = [...O.defaults.programs];
 function show() {
   const sorted = [...list].sort((a, b) => (Number(a.order) || 0) - (Number(b.order) || 0));
